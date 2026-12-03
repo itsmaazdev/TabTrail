@@ -235,3 +235,153 @@ No large blurry "glow" shadows, no gradients on cards. Ambient gradients are all
 
 ---
 
+## 3. Landing page — wireframe and copy deck
+
+Purpose: a reviewer, recruiter or judge lands with no context and must understand, in 15 seconds, that this is a **deterministic navigation model with a live MRU queue and six self-checks** — not a browser mockup.
+
+### 3.1 Wireframe (1440, desktop)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ◈ BHTCE          Model   Invariants   Engine                 [ Open engine ]  │ 64px nav, hairline
+├──────────────────────────────────────────────────────────────────────────────┤
+│  eyebrow · BROWSER HISTORY & TAB CYCLE ENGINE                                │
+│                                                                              │
+│  Every tab has a history.                                                    │
+│  Every jump has a reason.          display, 2 lines, 62ch max                 │
+│                                                                              │
+│  A deterministic model of browser navigation: a doubly linked history        │
+│  chain per tab, a live MRU queue, and six invariants verified after          │
+│  every single action.                                                        │
+│                                                                              │
+│  [ Open the engine ]    [ See the model ↓ ]                                   │
+│                                                                              │
+│  ─────────────────────────────────────────────────────────────────────────   │
+│   LIVE CHAIN PREVIEW (static illustration, 1-shot 320ms on first view)        │
+│   head ── ▢ Google ── ▢ YouTube ── ▣ GitHub ┄┄ ◌ Wikipedia                  │
+│            violet edge           teal current    amber ghost                  │
+│   legend: ● head/tail anchors  ▣ current  ┄ forward (deleted on next visit)    │
+│                                                                              │
+│   ┌ 6 / 6 ┐   ┌ 86 ┐   ┌ seq 1…n ┐   ┌ 3 faults ┐                           │
+│   │invariants│  │tests│   │ append-only│  │ each isolated│                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 Sections and wireframe
+
+| # | Section | Purpose | Height |
+| --- | --- | --- | --- |
+| 1 | Nav | Anchor links to the three proof sections + primary CTA. | 64px |
+| 2 | Hero + live chain preview | The claim, the diagram, the numbers. | 620px |
+| 3 | "One chain per tab" | Dual-linked model, head/tail/current. | 420px |
+| 4 | "Two cycle orders" | LINEAR vs MRU, with a tab/MRU table. | 520px |
+| 5 | "Every action is audited" | seq monotonic + 6/6 after OK, BLOCKED, ERROR. | 420px |
+| 6 | "Break it on purpose" | Fault lab: 3 faults → 5/6 → repair → 6/6. | 380px |
+| 7 | "The core is pure" | `dispatchEngineAction`, localStorage, tests. | 360px |
+| 8 | "Deterministic replay" | `EXAMPLE_SCRIPT` code block + line outcomes. | 380px |
+| 9 | Final CTA | "Run the six checks yourself." | 280px |
+| 10 | Footer | Stack, test count, source link. | 96px |
+
+### 3.3 Copy deck (verbatim — implement exactly)
+
+**Nav**
+- Wordmark: `BHTCE`
+- Links: `Model` · `Invariants` · `Engine`
+- CTA: `Open engine`
+
+**Hero**
+- Eyebrow: `BROWSER HISTORY & TAB CYCLE ENGINE`
+- H1: `Every tab has a history. Every jump has a reason.`
+- Sub: `A deterministic model of browser navigation: a doubly linked history chain per tab, a live MRU queue, and six invariants verified after every single action.`
+- Primary CTA: `Open the engine`
+- Secondary CTA: `See the model`
+- Chain preview labels: `head` · `Google` · `YouTube` · `GitHub` · `Wikipedia` · `tail`
+- Preview legend: `Current page. Forward entries are deleted, not hidden, the moment you visit something new.`
+
+**Proof strip (four stats)**
+
+| Value | Label |
+| --- | --- |
+| `6 / 6` | `invariants after every action` |
+| `86` | `tests across engine and UI` |
+| `seq 1…n` | `append-only action log` |
+| `3` | `isolated fault modes` |
+
+**Section 3 — One chain per tab**
+- Eyebrow: `THE DATA STRUCTURE`
+- H2: `A doubly linked list, with three cursors`
+- Body: `Each tab owns a normalized node map and three pointers: head, tail and current. Back and Forward move the cursor. They never rewrite the chain, and they never touch another tab.`
+- Bullets:
+  - `head.prevId and tail.nextId are always null — checked, not assumed.`
+  - `Every node is reachable from head — orphans fail INV_DLL_SYMMETRY.`
+  - `Switching tabs restores that tab's cursor exactly, down to the visit timestamp.`
+
+**Section 4 — Two cycle orders**
+- Eyebrow: `MRU VS LINEAR`
+- H2: `Ctrl+Tab is a queue, not a list`
+- Body: `Linear walks the tab strip in order. MRU walks the most-recently-used queue, so every activation promotes that tab to the front. The two orders diverge the first time you switch back to an older tab.`
+- Table headers: `Step` · `Action` · `MRU order` · `Linear order`
+- Rows (exact):
+  1. `Start` · `—` · `Tab 1, Tab 2, Tab 3` · `Tab 1, Tab 2, Tab 3`
+  2. `Switch to Tab 3` · `SWITCH 3` · `Tab 3, Tab 1, Tab 2` · `Tab 1, Tab 2, Tab 3`
+  3. `Cycle next (MRU)` · `CYCLE_NEXT MRU` · `Tab 1, Tab 3, Tab 2` · `Tab 1, Tab 2, Tab 3`
+  4. `Cycle previous (LINEAR)` · `CYCLE_PREV LINEAR` · `Tab 1, Tab 3, Tab 2` · `Tab 2, Tab 3, Tab 1` — *replace with the true engine result if it differs; the doc's rule is accuracy over a tidy table.*
+- Footnote: `CYCLE_NEXT MRU moves one step older. CYCLE_PREV MRU jumps to the least recently used tab. Cycling with one tab open is BLOCKED, and the log says so.`
+
+**Section 5 — Every action is audited**
+- Eyebrow: `THE INVARIANTS`
+- H2: `Six checks. Three outcomes. No exceptions.`
+- Body: `The log records every action with a strictly increasing seq — success, blocked or failed. The six invariants then run again, and 6/6 is the only green state.`
+- Invariant rows (use the real labels): `Active tab exists` · `Unique tab IDs & MRU sync` · `Head / tail / current pointers` · `Doubly linked list symmetry` · `Forward history truncation` · `Action log monotonic`
+- Outcome chips: `OK` · `BLOCKED` · `ERROR`
+
+**Section 6 — Break it on purpose**
+- Eyebrow: `THE FAULT LAB`
+- H2: `Prove the checker actually checks`
+- Body: `Inject a fault and exactly one invariant goes red. Repair rebuilds the pointers, drops orphans and returns a single acyclic head → tail list.`
+- Fault labels: `Orphan node` · `Broken prev link` · `Invalid active tab`
+- Repair CTA: `Repair state`
+
+**Section 7 — The core is pure**
+- Eyebrow: `THE ENGINE`
+- H2: `dispatchEngineAction(state, action)`
+- Body: `A value in, a value out. No framework in the core, no hidden state in the components. localStorage stores the snapshot and validates it on load, falling back to a clean session rather than a corrupt one.`
+
+**Section 8 — Deterministic replay**
+- Eyebrow: `SCRIPTS`
+- H2: `One command per line, replayed exactly`
+- Body: `A script executes line by line against rolling state. A bad line reports SYNTAX_ERROR and the rest still runs, so one typo never hides the remaining results.`
+- Code block:
+
+```text
+# Deterministic replay — one command per line
+VISIT google.com
+VISIT youtube.com
+VISIT github.com
+BACK
+VISIT wikipedia.org
+NEW_TAB python.org
+SWITCH 1
+BACK
+```
+
+**Section 9 — Final CTA**
+- H2: `Run the six checks yourself.`
+- Body: `Open the engine, inject a fault, watch one invariant fail, repair it, and watch all six pass again.`
+- CTA: `Open the engine`
+
+**Footer**
+- Line 1: `Built as a deterministic state engine, not a browser skin.`
+- Line 2: `React · TypeScript · Tailwind · Vitest — 86 tests passing.`
+
+### 3.4 Landing constraints
+
+- **Static page.** It does not dispatch engine actions, does not read `localStorage`, and has no interactive demo in Pass 1. The chain preview is a hand-built illustration driven by design tokens.
+- **Routing without a dependency.** Hash routes: `#/` (landing) and `#/engine` (workspace). Default `#/` on first load; both CTAs set `location.hash = '#/engine'`. A ~25-line `useHashRoute` hook owns this; no router library.
+- **Copy lives in `src/content/landing.ts`.** One module, typed, so Pass 2 and 3 never edit strings inside JSX.
+- **Responsive:** single column below 900px; the hero diagram becomes a vertical chain; the MRU table becomes stacked definition rows; CTA full-width.
+- **Accessibility:** one `h1`, ordered headings, decorative diagram marked `aria-hidden` with a text description beneath, 4.5:1 minimum on every text pair, 200% zoom without clipping.
+- **`index.html`:** title `BHTCE — Browser History & Tab Cycle Engine`, description already accurate; add `theme-color` `#06060A`.
+
+---
+
