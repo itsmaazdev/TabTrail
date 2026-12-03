@@ -385,3 +385,128 @@ BACK
 
 ---
 
+## 4. Workspace — the chain and the MRU queue as the centrepiece
+
+### 4.1 Target composition (1440 × 900)
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ ◈ BHTCE / Workspace      [ 6/6 invariants ✓ ]   report 0.8ms   [ Reset session ]     │ 56px
+├───────────────┬───────────────────────────────────────────────────┬──────────────────┤
+│ TABS   3      │  ← → ⟳   [ github.com                ] Visit      │  MRU QUEUE       │
+│               │  ○ Linear ● MRU      ‹ tab    tab ›               │                  │
+│ ▸ Tab 1       ├───────────────────────────────────────────────────┤  1  Tab 3  ● now │
+│   3 nodes     │  DOUBLY LINKED CHAIN · Tab 1                       │  2  Tab 1        │
+│   current     │                                                   │  3  Tab 2        │
+│   YouTube     │  head ─◉─ Google ═══╗                            │                  │
+│               │                      ╚═▶ YouTube ▣ ← current       │  promotion       │
+│   Tab 2       │                          ┄┄┄▶ Wikipedia ◌ ghost    │  ●·········▸     │
+│   1 node      │  tail ──────────────────────────────────────┘     │  switch → top    │
+│   current     │                                                   │──────────────────│
+│   Python Docs │  2 back · 1 forward · 3 entries · 12:44:03.118      │  INVARIANTS 6/6  │
+│               ├───────────────────────────────────────────────────┤  ✓ active tab    │
+│   Tab 3       │  NODE INSPECTOR — node_7 · Wikipedia              │  ✓ unique ids    │
+│   2 nodes     │  url https://wikipedia.org   visited 12:44:03.118  │  ✓ pointers      │
+│   current     │  prev node_2 · YouTube      next null (tail)       │  ✓ symmetry      │
+│   GitHub      │                                                   │  ✓ truncation    │
+│               │                                                   │  ✓ log monotonic │
+│ [+ New tab]   │                                                   │  ○ N/A · after BACK│
+├───────────────┴───────────────────────────────────────────────────┴──────────────────┤
+│ ACTION TIMELINE · seq 38–44 · newest right · OK ● BLOCKED ● ERROR ●  [ filter ]       │ 132px
+│ ▢ 38 VISIT  ▢ 39 BACK  ▢ 40 VISIT  ▢ 41 CYCLE  ▢ 42 SWITCH  ▢ 43 INJECT  ▢ 44 REPAIR  │
+│ selected: 43 · INJECT_FAULT ORPHAN_NODE · 5/6 · INV_DLL_SYMMETRY failed               │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Zones and responsibilities
+
+| Zone | Width | Owns | Must not |
+| --- | --- | --- | --- |
+| **Tab rail** (left) | 296px | Tab list, each with its own mini-chain (current node + depth), active state, close, open. | Re-render the main chain; duplicate MRU ranks. |
+| **Canvas** (centre) | fluid, min 640px | Address/toolbar, **chain spine**, node metrics, selected-node inspector. | Show MRU list or invariant rows. |
+| **MRU rail** (right) | 320px | MRU queue with ranks, promotion hint, and the six invariant rows beneath. | Render node URLs at 9px; recompute anything. |
+| **Timeline** (bottom) | full, 132px | Sequenced action ticks, status, and the selected record detail. | Become a second action-log table. |
+
+### 4.3 Chain spine specification
+
+- Horizontal list built from `readHistoryChain(activeTab.history)` — the new engine's cycle-guarded reader, not the legacy `historyChain`.
+- Node card: 168×44px, `surface-2`, `line` border, `md` radius. Content: node index (`01`, mono 12px, `ink-3`), title (`ui`, 13px, `ink-1`), host (`mono`, 12px, `ink-3`) on a second line if space allows.
+- **Current node:** `cursor` border, `cursor-quiet` fill, 2px caret bar under the card, label `now` in `cursor`, `aria-current="true"`.
+- **Forward nodes:** dashed `ghost` border, 40% content opacity, label `fwd`, plus `−n fwd` chip near the cut point.
+- **Edges:** 1px `filament` line with a `›` glyph; `prev`/`next` are expressed by drawing both arrow directions on hover (`‹ ›` underlay), never by two separate diagrams.
+- **head / tail anchors:** `micro` caps labels outside the ends, with tooltips `head.prevId = null` / `tail.nextId = null`.
+- **Overflow:** horizontal scroll with edge fades; never wrap nodes onto a second row (wrapping destroys list semantics).
+- **Interactions:** click selects a node into the Node Inspector (read-only; this does **not** dispatch `VISIT`); hover reveals full URL and timestamp in a 320px popover; keyboard `←/→` moves inspection between nodes.
+- **After `VISIT` with truncation:** ghosts collapse toward the current node (220ms), then the new node slides in from the right (320ms), stagger 30ms.
+- **After a fault:** the affected card gets a `fail` 1px dashed edge and a text label naming the invariant; the page is never allowed to render an impossible chain silently.
+- **Empty state:** `This tab is empty — history starts at head = tail = current = null.` with a `Visit a page` action.
+
+### 4.4 MRU queue specification
+
+- Vertical ordered list from `state.mruOrder`, rank `#1` at top, each row 40px, `surface-2` card.
+- Row: rank (mono, `ink-3`), `Tab 3` title (`ui`, `ink-1`), current-page title (`ui`, `ink-3`), `now` chip on the active row (`cursor`).
+- **Promotion affordance:** a dotted `cursor` arrow labelled `switch → move to #1` between the active row's current rank and the top, rendered only when the active tab is not rank 1. This is the single most valuable piece of UI in the product: it makes MRU behaviour predictable *before* the action.
+- **FLIP reorder** on every activation/cycle at `causal`; the row that reached the top flashes a 90ms `cursor-quiet` wash.
+- **Linear vs MRU toggle** moves out of `NavigationBar`'s local state and becomes a persisted preference displayed directly above the MRU rail, owned by `App` (stored with the session snapshot, not in `localStorage` keys outside the existing envelope — keep it in React state for Pass 2).
+- Footer note, exact copy: `CYCLE_NEXT MRU moves one step older. CYCLE_PREV MRU jumps to the least recently used tab.`
+- Below it, the six invariant rows: exact engine labels, `✓`/`✕`/`◦` + text, `durationMs` from `state.lastReport`, and the source line `Checked after seq 44 (REPAIR_STATE)`. `N/A` is stated with its reason (`Forward truncation is checked after VISIT only`).
+
+### 4.5 Timeline and audit
+
+- Ticks for each recent `ActionRecord`, oldest left, newest right, width 18px, gap 4px, seq label on hover and every 4th tick.
+- Status: passed `pass`, blocked `warn`, error `fail`, each with an icon and the status name in the selected detail line; never colour alone.
+- Click selects a record: the detail line under the ticks shows `seq`, action, tab, status, message, `n/6`, and failed invariant ids. It also highlights the tab in the rail. **No time travel** in Pass 2 — do not claim historical state reconstruction.
+- The timeline is the only place the log is rendered. The old 150-row, 7-column table is removed; `seq` monotonicity is now visible as an uninterrupted sequence.
+- Above the ticks, exact copy: `seq 1…44 · append-only · newest right`. A `jump to first` link scrolls to seq 1, which restores access to the proof that the current old UI truncates.
+
+### 4.6 Status model (one truth per fact)
+
+| Fact | Single home |
+| --- | --- |
+| Current invariant result | Invariant rows (MRU rail) |
+| Result headline | One `6/6 ✓` chip in the top bar |
+| Last action message | Timeline detail line |
+| Last action status | Timeline tick + detail line |
+| Report duration | Invariant rows header |
+| Blocked/error explanation | Timeline detail line only; the shell error banner is removed |
+
+### 4.7 Interaction and keyboard model
+
+| Key | Action |
+| --- | --- |
+| `Alt+←` / `Alt+→` | `BACK` / `FORWARD` |
+| `Ctrl/Cmd+Alt+←` / `→` | `CYCLE_TAB` PREV / NEXT, `MRU` |
+| `Ctrl/Cmd+Alt+Shift+←` / `→` | `CYCLE_TAB` PREV / NEXT, `LINEAR` |
+| `Ctrl/Cmd+Shift+T` | `OPEN_TAB` |
+| `Ctrl/Cmd+W` | `CLOSE_TAB` (intercepted; never closes the app tab) |
+| `Ctrl/Cmd+L` | Focus address bar |
+| `Enter` in address | `VISIT` |
+| `←` / `→` on a focused chain node | Move inspection in the Node Inspector |
+| `Escape` | Clear selection / close drawer |
+
+Focus rules: never steal focus after a dispatch; announce the resulting record in a single `aria-live="polite"` region with text (`Visited Wikipedia — 6/6 invariants`); chain and MRU are lists (`role="list"`/`"listitem"`), current node carries `aria-current`.
+
+### 4.8 Migration map
+
+| Current | Becomes |
+| --- | --- |
+| `TabStrip` (chrome-tabs) | Tab rail with mini-chains; dependency removed from the render path. |
+| `NavigationBar` | Canvas toolbar. File path, props and every `aria-label`/`title` **unchanged** so its test still passes; only styling and layout change. |
+| `PageView` | Deleted from the render path; its metrics become the chain header and Node Inspector. |
+| `ActionLogPanel` | Timeline (see §4.5). |
+| `ConsistencyPanel` invariant list | Invariant rows in the MRU rail. Fault lab moves to a `Lab` drawer, labelled as the product's proof, not devtools. |
+| `StatePanel` | Deleted: its chain duplicate, MRU duplicate and counters are either promoted (MRU, chain) or demoted to the `Raw state` drawer. |
+| `BatchConsole` | Bottom-right `Replay` drawer with the same script textarea and per-line outcomes. |
+| `InspectorPanel` tab switcher | Removed; no competing instrument. |
+| `BrowserShell` footer | Removed; timeline detail line owns the message. |
+| `App` header pill | One `6/6` chip in the top bar, driven by the single computed report. |
+
+### 4.9 Responsive behaviour
+
+- `≥1440`: three zones + timeline as drawn.
+- `1024–1439`: tab rail collapses to a 64px icon rail (tab number, status dot); MRU rail stays (it is the point).
+- `768–1023`: canvas + MRU rail only; tab rail and timeline become drawers opened from the top bar.
+- `<768`: single column — canvas, then MRU queue, then invariants; timeline is a horizontally scrollable strip. Chain always remains the first thing on screen.
+
+---
+
