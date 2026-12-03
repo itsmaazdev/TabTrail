@@ -1,6 +1,7 @@
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { PresetId } from '../../content/landing';
 import { GUIDED_PRESETS } from '../../content/landing';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 
 interface GuidedPresetsProps {
   onSelectPreset: (presetId: PresetId) => void;
@@ -30,7 +31,8 @@ export default function GuidedPresets({ onSelectPreset }: GuidedPresetsProps) {
         {GUIDED_PRESETS.map((preset) => (
           <div
             key={preset.id}
-            className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-line bg-surface-1 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            onMouseMove={handlePointerGlow}
+            className="theme-panel bento-glow flex flex-col justify-between rounded-[var(--radius-lg)] border border-line bg-surface-1 p-6"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">

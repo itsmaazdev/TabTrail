@@ -1,5 +1,6 @@
 import { GitBranch, ShieldCheck, Shuffle } from 'lucide-react';
 import { BENTO_FEATURES } from '../../content/landing';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 
 const FEATURE_ICONS = {
   'dll-history': GitBranch,
@@ -30,7 +31,8 @@ export default function FeatureBento() {
           return (
             <article
               key={feature.id}
-              className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-line bg-surface-1 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              onMouseMove={handlePointerGlow}
+              className="theme-panel bento-glow flex flex-col justify-between rounded-[var(--radius-lg)] border border-line bg-surface-1 p-6"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
