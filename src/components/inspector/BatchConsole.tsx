@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, Play, RotateCcw, Terminal } from 'lucide-react';
 import type { ScriptRunOutcome } from '../../engine/contract';
 import { EXAMPLE_SCRIPT } from '../../engine/scriptRunner';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 import { STATUS_TONES } from './meta';
 
 interface BatchConsoleProps {
@@ -23,8 +24,11 @@ export default function BatchConsole({ onRun }: BatchConsoleProps) {
   const succeeded = result ? result.lines.filter((line) => line.status === 'OK').length : 0;
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+    <section
+      onMouseMove={handlePointerGlow}
+      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
         <div className="flex items-center gap-2">
           <Terminal size={15} className="text-filament" aria-hidden="true" />
           <div>

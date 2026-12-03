@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GitBranch, Layers, ListOrdered } from 'lucide-react';
 import type { EngineState } from '../../types/engine';
 import { currentPage, historyChain, tabLabel } from '../../engine/engine';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 
 interface StatePanelProps {
   state: EngineState;
@@ -18,8 +19,11 @@ export default function StatePanel({ state }: StatePanelProps) {
   const currentId = activeTab?.history.currentId ?? null;
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+    <section
+      onMouseMove={handlePointerGlow}
+      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
         <div className="flex items-center gap-2">
           <Layers size={15} className="text-filament" aria-hidden="true" />
           <div>
