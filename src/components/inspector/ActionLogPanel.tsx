@@ -75,7 +75,11 @@ function buildStateDiffSummary(
   if (lines.length === 0) {
     const activeTabBefore = before.tabs.find((t) => t.id === before.activeTabId);
     const activeTabAfter = after.tabs.find((t) => t.id === after.activeTabId);
-    if (activeTabBefore && activeTabAfter && activeTabBefore.history.currentId !== activeTabAfter.history.currentId) {
+    if (
+      activeTabBefore &&
+      activeTabAfter &&
+      activeTabBefore.history.currentId !== activeTabAfter.history.currentId
+    ) {
       lines.push(
         `Cursor moved: ${activeTabBefore.history.currentId ?? 'null'} → ${activeTabAfter.history.currentId ?? 'null'}`,
       );
@@ -127,83 +131,75 @@ export default function ActionLogPanel({
         </div>
       ) : (
         <>
-          <div className="max-h-[300px] overflow-auto bhtce-scroll">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-surface-1 text-[10px] uppercase tracking-wider text-ink-3">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Seq</th>
-                  <th className="px-2 py-2 font-medium">Time</th>
-                  <th className="px-2 py-2 font-medium">Action</th>
-                  <th className="px-2 py-2 font-medium">Tab</th>
-                  <th className="px-2 py-2 font-medium">Status</th>
-                  <th className="px-2 py-2 font-medium">Detail</th>
-                  <th className="px-3 py-2 font-medium">Checks</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((record) => {
-                  const isSelected = activeRecord?.seq === record.seq;
-                  return (
-                    <tr
-                      key={record.seq}
-                      onClick={() =>
-                        setSelectedSeq((prev) => (prev === record.seq ? null : record.seq))
-                      }
-                      className={`cursor-pointer border-t border-line transition-colors ${
-                        isSelected
-                          ? 'bg-filament-quiet/70'
-                          : 'hover:bg-surface-2/80'
-                      }`}
-                    >
-                      <td className="px-3 py-2 font-mono text-[11px] text-ink-3 tabular-nums">
-                        {record.seq}
-                      </td>
-                      <td className="px-2 py-2 font-mono text-[11px] whitespace-nowrap text-ink-3 tabular-nums">
-                        {formatClock(record.timestamp)}
-                      </td>
-                      <td className="px-2 py-2">
+          <ul
+            aria-label="Action log entries"
+            className="bhtce-scroll max-h-[300px] divide-y divide-line overflow-y-auto"
+          >
+            {visible.map((record) => {
+              const isSelected = activeRecord?.seq === record.seq;
+              const allPassed = record.invariantSummary.failed === 0;
+
+              return (
+                <li key={record.seq}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedSeq((prev) => (prev === record.seq ? null : record.seq))
+                    }
+                    className={`flex w-full flex-col gap-1.5 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus ${
+                      isSelected ? 'bg-filament-quiet/70' : 'hover:bg-surface-2/80'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[11px] font-medium text-ink-3 tabular-nums">
+                          #{record.seq}
+                        </span>
                         <span className={`${PILL} ${ACTION_TONES[record.actionType]}`}>
                           {record.actionType}
                         </span>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-ink-2">
-                        {record.tabId ? tabLabel(record.tabId) : '—'}
-                      </td>
-                      <td className="px-2 py-2">
+                        <span className="text-xs text-ink-2">
+                          {record.tabId ? tabLabel(record.tabId) : '—'}
+                        </span>
                         <span className={`${PILL} ${STATUS_TONES[record.status]}`}>
                           {record.status}
                         </span>
-                      </td>
-                      <td className="max-w-[260px] px-2 py-2 text-ink-2">
-                        <span className="line-clamp-2" title={record.message}>
-                          {record.message}
-                        </span>
-                        {record.truncatedCount > 0 && (
-                          <span className="ml-1.5 whitespace-nowrap rounded bg-ghost-quiet px-1.5 py-0.5 font-mono text-[10px] text-ghost">
-                            −{record.truncatedCount} fwd
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 whitespace-nowrap font-mono text-[11px] tabular-nums">
+                      </div>
+
+                      <div className="flex items-center gap-2">
                         <span
-                          className={
-                            record.invariantSummary.failed === 0 ? 'text-pass' : 'text-fail'
-                          }
+                          className={`font-mono text-[11px] font-semibold tabular-nums ${
+                            allPassed ? 'text-pass' : 'text-fail'
+                          }`}
                           title={
-                            record.invariantSummary.failed === 0
+                            allPassed
                               ? 'All invariants passed'
                               : `Failing: ${record.invariantSummary.failedIds.join(', ')}`
                           }
                         >
                           {record.invariantSummary.passed}/{record.invariantSummary.total}
                         </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <span className="font-mono text-[11px] text-ink-3 tabular-nums">
+                          {formatClock(record.timestamp)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="min-w-0 flex-1 text-xs leading-snug text-ink-2">
+                        {record.message}
+                      </p>
+                      {record.truncatedCount > 0 && (
+                        <span className="shrink-0 rounded bg-ghost-quiet px-1.5 py-0.5 font-mono text-[10px] text-ghost">
+                          −{record.truncatedCount} fwd
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
           {/* Interactive Selected Action Inspector: Invariant Highlights + State Diff + Time-Travel */}
           {activeRecord && (
