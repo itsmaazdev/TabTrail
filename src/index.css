@@ -177,11 +177,42 @@ body {
   -webkit-backdrop-filter: blur(14px);
 }
 
-/* Swiss Kinetic Lab React-Flow-style dot grid behind history visualizer */
+/* Faint radial dot grid strictly behind the DLL Graph Canvas */
+.dll-canvas-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
 [data-theme="swiss"] .dll-canvas-bg {
   background-color: #FAFAFA;
   background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
   background-size: 16px 16px;
+}
+
+@keyframes bhtce-march-fwd {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bhtce-march-rev {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 16;
+  }
+}
+
+.dll-march-fwd {
+  animation: bhtce-march-fwd 0.9s linear infinite;
+}
+
+.dll-march-rev {
+  animation: bhtce-march-rev 0.9s linear infinite;
 }
 
 /* Floating Bento Deck cursor-tracking radial border glow */
@@ -268,8 +299,10 @@ body {
   }
 
   .bhtce-fade,
-  .bhtce-causal-in {
-    animation-duration: 0.01ms !important;
+  .bhtce-causal-in,
+  .dll-march-fwd,
+  .dll-march-rev {
+    animation: none !important;
     transform: none !important;
   }
 
@@ -278,6 +311,20 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
   }
+}
+
+[data-motion="reduced"] .bhtce-fade,
+[data-motion="reduced"] .bhtce-causal-in,
+[data-motion="reduced"] .dll-march-fwd,
+[data-motion="reduced"] .dll-march-rev {
+  animation: none !important;
+  transform: none !important;
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  transition-duration: 0.01ms !important;
 }
 
 /* @sinm/react-chrome-tabs theme overrides to match the inspector shell. */
