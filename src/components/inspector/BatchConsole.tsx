@@ -14,7 +14,7 @@ VISIT ftp://unsupported.example
 VISIT not a valid url
 `;
 
-const SYNTAX_TONE = 'border-rose-400/25 bg-rose-400/10 text-rose-300';
+const SYNTAX_TONE = 'border-fail/35 bg-fail/10 text-fail';
 
 export default function BatchConsole({ onRun }: BatchConsoleProps) {
   const [script, setScript] = useState(EXAMPLE_SCRIPT);
@@ -60,7 +60,7 @@ export default function BatchConsole({ onRun }: BatchConsoleProps) {
           <button
             type="button"
             onClick={() => setResult(onRun(script))}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament bg-filament px-2.5 py-1 text-xs font-semibold text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament bg-filament px-2.5 py-1 text-xs font-semibold text-on-filament transition-colors hover:bg-filament-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <Play size={12} aria-hidden="true" />
             Run script

@@ -22,23 +22,27 @@ export default function ConsistencyPanel({
   const failed = invariants.filter((item) => !item.passed);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/10 bg-[#0e1117]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
+    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={15} className={failed.length === 0 ? 'text-emerald-300' : 'text-rose-300'} />
+          <ShieldCheck
+            size={15}
+            className={failed.length === 0 ? 'text-pass' : 'text-fail'}
+            aria-hidden="true"
+          />
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">Consistency engine</h2>
-            <p className="text-[11px] text-slate-500">
+            <h2 className="text-sm font-semibold text-ink-1">Consistency engine</h2>
+            <p className="text-xs text-ink-3">
               Six invariants evaluated automatically after every action — including blocked and failed ones.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`rounded-md border px-2 py-1 text-[10px] font-semibold ${
+            className={`rounded-[var(--radius-sm)] border px-2 py-1 font-mono text-xs font-semibold tabular-nums ${
               failed.length === 0
-                ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
-                : 'border-rose-400/25 bg-rose-400/10 text-rose-300'
+                ? 'border-pass/30 bg-pass/10 text-pass'
+                : 'border-fail/30 bg-fail/10 text-fail'
             }`}
           >
             {invariants.length - failed.length}/{invariants.length} passing
@@ -46,28 +50,30 @@ export default function ConsistencyPanel({
           <button
             type="button"
             onClick={onRepair}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[10px] font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <Wrench size={11} />
+            <Wrench size={12} aria-hidden="true" />
             Repair state
           </button>
         </div>
       </header>
 
-      <ul className="divide-y divide-white/5">
+      <ul className="divide-y divide-line">
         {invariants.map((invariant) => (
           <li key={invariant.id} className="flex items-start gap-3 px-4 py-2.5">
             {invariant.passed ? (
-              <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-400" />
+              <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-pass" aria-hidden="true" />
             ) : (
-              <XCircle size={14} className="mt-0.5 shrink-0 text-rose-400" />
+              <XCircle size={14} className="mt-0.5 shrink-0 text-fail" aria-hidden="true" />
             )}
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-200">
+              <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-1">
                 {invariant.title}
-                <span className="font-mono text-[9px] uppercase tracking-wide text-slate-600">{invariant.id}</span>
+                <span className="font-mono text-[10px] uppercase tracking-wide text-ink-3">
+                  {invariant.id}
+                </span>
               </p>
-              <p className={`mt-0.5 text-[11px] ${invariant.passed ? 'text-slate-500' : 'text-rose-300'}`}>
+              <p className={`mt-0.5 text-xs ${invariant.passed ? 'text-ink-3' : 'text-fail'}`}>
                 {invariant.detail}
               </p>
             </div>
@@ -75,10 +81,10 @@ export default function ConsistencyPanel({
         ))}
       </ul>
 
-      <div className="border-t border-white/5 bg-[#0b0e14] px-4 py-3">
+      <div className="border-t border-line bg-well px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-slate-500">
-            <FlaskConical size={12} className="text-rose-300" />
+          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-ink-3">
+            <FlaskConical size={12} className="text-fail" aria-hidden="true" />
             Demo fault injection
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -87,14 +93,14 @@ export default function ConsistencyPanel({
                 key={fault.type}
                 type="button"
                 onClick={() => onInjectFault(fault.type)}
-                className="rounded-md border border-rose-400/20 bg-rose-400/5 px-2 py-1 text-[10px] font-medium text-rose-300 transition-colors hover:border-rose-400/40 hover:bg-rose-400/10"
+                className="rounded-[var(--radius-sm)] border border-fail/30 bg-fail/10 px-2.5 py-1 text-xs font-medium text-fail transition-colors hover:bg-fail/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {fault.label}
               </button>
             ))}
           </div>
         </div>
-        <p className="mt-2 text-[10px] text-slate-500">
+        <p className="mt-2 text-xs text-ink-3">
           Injection deliberately corrupts the chain so the checker reports a live FAIL. Repair rebuilds the pointers,
           drops orphans and restores a single acyclic head → tail list.
         </p>

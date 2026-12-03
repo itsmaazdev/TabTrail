@@ -3,23 +3,23 @@ import type { ActionStatus, ActionType } from '../../types/engine';
 export { INVARIANT_LABELS } from '../../engine/invariants';
 
 export const ACTION_TONES: Record<ActionType, string> = {
-  VISIT: 'border-sky-400/25 bg-sky-400/10 text-sky-300',
-  RELOAD: 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300',
-  BACK: 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300',
-  FORWARD: 'border-violet-400/25 bg-violet-400/10 text-violet-300',
-  OPEN_TAB: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
-  SWITCH_TAB: 'border-teal-400/25 bg-teal-400/10 text-teal-300',
-  CYCLE_TAB: 'border-lime-400/25 bg-lime-400/10 text-lime-300',
-  CLOSE_TAB: 'border-amber-400/25 bg-amber-400/10 text-amber-300',
-  INJECT_FAULT: 'border-rose-400/25 bg-rose-400/10 text-rose-300',
-  REPAIR: 'border-fuchsia-400/25 bg-fuchsia-400/10 text-fuchsia-300',
-  RESET: 'border-slate-400/25 bg-slate-400/10 text-slate-300',
+  VISIT: 'border-filament/35 bg-filament-quiet text-filament',
+  RELOAD: 'border-filament/35 bg-filament-quiet text-filament',
+  BACK: 'border-filament/35 bg-filament-quiet text-filament',
+  FORWARD: 'border-filament/35 bg-filament-quiet text-filament',
+  OPEN_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
+  SWITCH_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
+  CYCLE_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
+  CLOSE_TAB: 'border-warn/35 bg-warn/10 text-warn',
+  INJECT_FAULT: 'border-fail/35 bg-fail/10 text-fail',
+  REPAIR: 'border-pass/35 bg-pass/10 text-pass',
+  RESET: 'border-line-strong bg-surface-2 text-ink-2',
 };
 
 export const STATUS_TONES: Record<ActionStatus, string> = {
-  OK: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
-  BLOCKED: 'border-amber-400/25 bg-amber-400/10 text-amber-300',
-  ERROR: 'border-rose-400/25 bg-rose-400/10 text-rose-300',
+  OK: 'border-pass/35 bg-pass/10 text-pass',
+  BLOCKED: 'border-warn/35 bg-warn/10 text-warn',
+  ERROR: 'border-fail/35 bg-fail/10 text-fail',
 };
 
 export function formatClock(timestamp: number): string {
