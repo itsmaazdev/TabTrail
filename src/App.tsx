@@ -270,6 +270,7 @@ export default function App() {
             cycleMode={cycleMode}
             onChangeCycleMode={setCycleMode}
             isPreview={previewSeq !== null}
+            theme={theme}
           />
           {inspectorOpen && (
             <InspectorPanel
