@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
-import type { BrowserEngineState, EngineAction, ScriptRunOutcome } from './engine';
+import {
+  ArrowLeft,
+  Eye,
+  PanelRightOpen,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import type { BrowserEngineState, CycleMode, EngineAction, ScriptRunOutcome } from './engine';
 import {
   createInitialState,
   dispatchEngineAction,
@@ -10,7 +18,12 @@ import {
   saveBrowserState,
 } from './engine';
 import BrowserShell from './components/browser/BrowserShell';
+import type { InspectorTab } from './components/inspector/InspectorPanel';
 import InspectorPanel from './components/inspector/InspectorPanel';
+import LandingPage from './components/landing/LandingPage';
+import type { PresetId } from './content/landing';
+import { buildPresetState } from './content/landing';
+import { useAppRoute } from './lib/useAppRoute';
 
 /**
  * Restores the previous session from localStorage. Missing state, malformed
@@ -34,14 +47,35 @@ function hydrate(): BrowserEngineState {
 }
 
 export default function App() {
+  const { route, navigate } = useAppRoute();
   const [state, setState] = useState<BrowserEngineState>(hydrate);
+  const [snapshots, setSnapshots] = useState<Record<number, BrowserEngineState>>(() => ({
+    [state.seqCounter]: state,
+  }));
+  const [previewSeq, setPreviewSeq] = useState<number | null>(null);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [cycleMode, setCycleMode] = useState<CycleMode>('LINEAR');
+  const [inspectorSeed, setInspectorSeed] = useState<{ key: number; tab: InspectorTab }>({
+    key: 0,
+    tab: 'log',
+  });
+  const [guidedNotice, setGuidedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     saveBrowserState(state);
   }, [state]);
 
   const dispatch = useCallback((action: EngineAction) => {
-    setState((current) => dispatchEngineAction(current, action).state);
+    setPreviewSeq(null);
+    setState((current) => {
+      const next = dispatchEngineAction(current, action).state;
+      setSnapshots((prev) =>
+        action.type === 'RESET'
+          ? { [next.seqCounter]: next }
+          : { ...prev, [next.seqCounter]: next },
+      );
+      return next;
+    });
   }, []);
 
   const dismissError = useCallback(() => {
@@ -50,39 +84,93 @@ export default function App() {
 
   const runScript = useCallback(
     (script: string): ScriptRunOutcome => {
+      setPreviewSeq(null);
       const outcome = runCommandScript(state, script);
       setState(outcome.state);
+      setSnapshots((prev) => ({
+        ...prev,
+        [outcome.state.seqCounter]: outcome.state,
+      }));
       return outcome;
     },
     [state],
   );
 
+  const handleLaunchEngine = useCallback(() => {
+    setPreviewSeq(null);
+    setGuidedNotice(null);
+    navigate('studio');
+  }, [navigate]);
+
+  const handleLaunchPreset = useCallback(
+    (presetId: PresetId) => {
+      const preset = buildPresetState(presetId);
+      setPreviewSeq(null);
+      setState(preset.state);
+      setSnapshots({ [preset.state.seqCounter]: preset.state });
+      setInspectorOpen(true);
+      setInspectorSeed((prev) => ({ key: prev.key + 1, tab: preset.inspectorTab }));
+      setGuidedNotice(preset.label);
+      if (presetId === 'mru-vs-linear') {
+        setCycleMode('MRU');
+      }
+      navigate('studio');
+    },
+    [navigate],
+  );
+
+  const displayState = previewSeq !== null ? (snapshots[previewSeq] ?? state) : state;
+
   const report = useMemo(() => {
-    const last = state.actionLog[state.actionLog.length - 1];
+    const last = displayState.actionLog[displayState.actionLog.length - 1];
     return runConsistencyChecks(
-      state,
+      displayState,
       last && last.status === 'OK' ? last.actionType : undefined,
     );
-  }, [state]);
+  }, [displayState]);
 
   const violationDetail = report.failures
     .map((failure) => `${failure.id}: ${failure.message}`)
     .join('\n');
 
+  if (route === 'landing') {
+    return (
+      <LandingPage
+        onLaunchEngine={handleLaunchEngine}
+        onLaunchPreset={handleLaunchPreset}
+      />
+    );
+  }
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#06080c] text-slate-200">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(70%_50%_at_50%_-10%,rgba(56,189,248,0.12),transparent_70%)]" />
-      <main className="relative mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-5 lg:px-6">
+    <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink-1">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(70%_50%_at_50%_-10%,rgba(154,140,255,0.06),transparent_70%)]"
+      />
+      <main className="relative mx-auto flex w-full max-w-[1640px] flex-col gap-4 px-4 py-5 lg:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-400/10 text-sky-300">
-              <ShieldCheck size={18} />
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewSeq(null);
+                navigate('landing');
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              aria-label="Back to Overview"
+            >
+              <ArrowLeft size={13} aria-hidden="true" />
+              Overview
+            </button>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-filament/25 bg-filament-quiet text-filament">
+              <ShieldCheck size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-semibold tracking-tight text-slate-50">
+              <h1 className="text-lg font-semibold tracking-tight text-ink-1">
                 Browser History &amp; Tab Cycle Engine
               </h1>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-ink-3">
                 Deterministic per-tab history, MRU cycling and automatic invariant checks
               </p>
             </div>
@@ -91,39 +179,101 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             <span
               title={violationDetail || 'All six invariants pass'}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-semibold tabular-nums ${
                 report.passed
-                  ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
-                  : 'border-rose-400/25 bg-rose-400/10 text-rose-300'
+                  ? 'border-pass/30 bg-pass/10 text-pass'
+                  : 'border-fail/30 bg-fail/10 text-fail'
               }`}
             >
-              {report.passed ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+              {report.passed ? (
+                <ShieldCheck size={13} aria-hidden="true" />
+              ) : (
+                <ShieldAlert size={13} aria-hidden="true" />
+              )}
               {report.passed
                 ? `${report.passedCount}/${report.total} Invariants OK`
                 : 'Consistency Violation'}
             </span>
+            {!inspectorOpen && (
+              <button
+                type="button"
+                onClick={() => setInspectorOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament/40 bg-filament-quiet px-2.5 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:bg-filament/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <PanelRightOpen size={13} aria-hidden="true" />
+                Show Inspector
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => dispatch({ type: 'RESET' })}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white"
+              onClick={() => {
+                setGuidedNotice(null);
+                dispatch({ type: 'RESET' });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={12} aria-hidden="true" />
               Reset Session
             </button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+        {guidedNotice && (
+          <div className="bhtce-fade flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-filament/30 bg-filament-quiet px-3.5 py-2 text-xs text-ink-1">
+            <span className="min-w-0 truncate">{guidedNotice}</span>
+            <button
+              type="button"
+              onClick={() => setGuidedNotice(null)}
+              aria-label="Dismiss scenario banner"
+              className="shrink-0 rounded p-0.5 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1"
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {previewSeq !== null && (
+          <div className="bhtce-fade flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-cursor/45 bg-cursor-quiet px-3.5 py-2 text-xs text-ink-1">
+            <span className="inline-flex items-center gap-2 font-medium text-cursor">
+              <Eye size={14} aria-hidden="true" />
+              Time-Travel Preview: inspecting snapshot at seq {previewSeq} (read-only)
+            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewSeq(null)}
+              className="rounded-[var(--radius-sm)] border border-cursor/50 bg-surface-1 px-2.5 py-1 text-xs font-medium text-cursor transition-colors hover:bg-surface-2"
+            >
+              Return to Live
+            </button>
+          </div>
+        )}
+
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            inspectorOpen ? 'xl:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]' : ''
+          }`}
+        >
           <BrowserShell
-            state={state}
+            state={displayState}
             onDispatch={dispatch}
             onDismissError={dismissError}
+            cycleMode={cycleMode}
+            onChangeCycleMode={setCycleMode}
+            isPreview={previewSeq !== null}
           />
-          <InspectorPanel
-            state={state}
-            onDispatch={dispatch}
-            onRunScript={runScript}
-          />
+          {inspectorOpen && (
+            <InspectorPanel
+              key={inspectorSeed.key}
+              defaultTab={inspectorSeed.tab}
+              state={displayState}
+              onDispatch={dispatch}
+              onRunScript={runScript}
+              snapshots={snapshots}
+              previewSeq={previewSeq}
+              onPreviewSeq={setPreviewSeq}
+              onCollapse={() => setInspectorOpen(false)}
+            />
+          )}
         </div>
       </main>
     </div>
