@@ -1,35 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  /* Default Filament palette */
-  --color-canvas: #06060A;
-  --color-well: #040407;
-  --color-surface-1: #0B0B12;
-  --color-surface-2: #111119;
-  --color-surface-3: #181822;
-  --color-line: #22222E;
-  --color-line-strong: #35354C;
+  /* Default: Precision Dark (Arc / Linear / Raycast) */
+  --color-canvas: #09090B;
+  --color-well: #060608;
+  --color-surface-1: #111114;
+  --color-surface-2: #17171C;
+  --color-surface-3: #1F1F26;
+  --color-line: rgba(255, 255, 255, 0.10);
+  --color-line-strong: rgba(255, 255, 255, 0.18);
 
-  --color-ink-1: #F5F5FA;
-  --color-ink-2: #B9B9CC;
-  --color-ink-3: #8C8CA1;
-  --color-ink-4: #5E5E74;
+  --color-ink-1: #FAFAFA;
+  --color-ink-2: #C4C4CC;
+  --color-ink-3: #9494A3;
+  --color-ink-4: #5E5E6B;
 
-  --color-filament: #9A8CFF;
-  --color-filament-deep: #7C6BFF;
-  --color-filament-quiet: rgba(154, 140, 255, 0.12);
-  --color-on-filament: #06060A;
+  --color-filament: #6366F1;
+  --color-filament-deep: #4F46E5;
+  --color-filament-quiet: rgba(99, 102, 241, 0.14);
+  --color-on-filament: #FFFFFF;
 
-  --color-cursor: #58E3CB;
-  --color-cursor-quiet: rgba(88, 227, 203, 0.14);
+  --color-cursor: #22D3EE;
+  --color-cursor-quiet: rgba(34, 211, 238, 0.14);
 
-  --color-ghost: #E9B45F;
-  --color-ghost-quiet: rgba(233, 180, 95, 0.10);
+  --color-ghost: #F59E0B;
+  --color-ghost-quiet: rgba(245, 158, 11, 0.12);
 
-  --color-pass: #45D99B;
-  --color-fail: #FF6B81;
-  --color-warn: #FFC76B;
-  --color-focus: #9A8CFF;
+  --color-pass: #34D399;
+  --color-fail: #FB7185;
+  --color-warn: #FBBF24;
+  --color-focus: #22D3EE;
 
   /* Radius scale */
   --radius-sm: 6px;
@@ -59,7 +59,7 @@
 }
 
 :root,
-[data-theme="filament"] {
+[data-theme="precision"] {
   color-scheme: dark;
   --motion-instant: 90ms;
   --motion-fast: 140ms;
@@ -67,72 +67,81 @@
   --motion-causal: 320ms;
   --ease-snap: cubic-bezier(0.3, 0, 0.2, 1);
   --ease-causal: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* Crisp Light Theme — Paper Daylight */
-[data-theme="daylight"] {
+/* Swiss Kinetic Lab — High-Contrast Light Mode + Dot-Grid Canvas */
+[data-theme="swiss"] {
   color-scheme: light;
-  --color-canvas: #F5F6FA;
-  --color-well: #EBEEF6;
+  --color-canvas: #FAFAFA;
+  --color-well: #F4F4F5;
   --color-surface-1: #FFFFFF;
-  --color-surface-2: #F0F2F9;
-  --color-surface-3: #E3E7F3;
-  --color-line: #D8DCEB;
-  --color-line-strong: #BAC1D8;
+  --color-surface-2: #F4F4F6;
+  --color-surface-3: #E4E4E7;
+  --color-line: #E4E4E7;
+  --color-line-strong: #C8C8D0;
 
-  --color-ink-1: #11131C;
-  --color-ink-2: #3A3F54;
-  --color-ink-3: #575E75;
-  --color-ink-4: #878FA8;
+  --color-ink-1: #09090B;
+  --color-ink-2: #27272A;
+  --color-ink-3: #52525B;
+  --color-ink-4: #8A8A96;
 
-  --color-filament: #5B46E5;
-  --color-filament-deep: #4834CC;
-  --color-filament-quiet: rgba(91, 70, 229, 0.10);
+  --color-filament: #4F46E5;
+  --color-filament-deep: #4338CA;
+  --color-filament-quiet: rgba(79, 70, 229, 0.10);
   --color-on-filament: #FFFFFF;
 
-  --color-cursor: #0B8773;
-  --color-cursor-quiet: rgba(11, 135, 115, 0.11);
+  --color-cursor: #059669;
+  --color-cursor-quiet: rgba(5, 150, 105, 0.12);
 
-  --color-ghost: #B0640C;
-  --color-ghost-quiet: rgba(176, 100, 12, 0.10);
+  --color-ghost: #D97706;
+  --color-ghost-quiet: rgba(217, 119, 6, 0.11);
 
-  --color-pass: #0E8755;
-  --color-fail: #CF2B47;
-  --color-warn: #A86400;
-  --color-focus: #5B46E5;
+  --color-pass: #059669;
+  --color-fail: #DC2626;
+  --color-warn: #D97706;
+  --color-focus: #4F46E5;
+
+  --panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --panel-shadow: 0 1px 3px rgba(9, 9, 11, 0.06);
 }
 
-/* High-Focus Terminal Dark — Obsidian Cyan */
-[data-theme="obsidian"] {
+/* Floating Bento Deck — Modern SaaS Glass + Mac Chrome + Cursor Glow */
+[data-theme="bento"] {
   color-scheme: dark;
-  --color-canvas: #060A10;
-  --color-well: #04070B;
-  --color-surface-1: #0B121C;
-  --color-surface-2: #111B29;
-  --color-surface-3: #182538;
-  --color-line: #1E2D42;
-  --color-line-strong: #2F4463;
+  --color-canvas: #080A12;
+  --color-well: rgba(10, 14, 24, 0.85);
+  --color-surface-1: rgba(17, 22, 36, 0.76);
+  --color-surface-2: rgba(24, 31, 49, 0.78);
+  --color-surface-3: rgba(34, 43, 66, 0.88);
+  --color-line: rgba(148, 163, 184, 0.16);
+  --color-line-strong: rgba(148, 163, 184, 0.28);
 
-  --color-ink-1: #F0F6FC;
-  --color-ink-2: #B5C4D8;
-  --color-ink-3: #8397B2;
-  --color-ink-4: #556882;
+  --color-ink-1: #F8FAFC;
+  --color-ink-2: #CBD5E1;
+  --color-ink-3: #94A3B8;
+  --color-ink-4: #64748B;
 
-  --color-filament: #38BDF8;
-  --color-filament-deep: #0EA5E9;
-  --color-filament-quiet: rgba(56, 189, 248, 0.12);
-  --color-on-filament: #060A10;
+  --color-filament: #818CF8;
+  --color-filament-deep: #6366F1;
+  --color-filament-quiet: rgba(129, 140, 248, 0.15);
+  --color-on-filament: #080A12;
 
-  --color-cursor: #34D399;
-  --color-cursor-quiet: rgba(52, 211, 153, 0.14);
+  --color-cursor: #38BDF8;
+  --color-cursor-quiet: rgba(56, 189, 248, 0.15);
 
-  --color-ghost: #F59E0B;
-  --color-ghost-quiet: rgba(245, 158, 11, 0.11);
+  --color-ghost: #FBBF24;
+  --color-ghost-quiet: rgba(251, 191, 36, 0.12);
 
   --color-pass: #34D399;
   --color-fail: #FB7185;
   --color-warn: #FBBF24;
-  --color-focus: #38BDF8;
+  --color-focus: #818CF8;
+
+  --radius-lg: 18px;
+  --panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --panel-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.85);
 }
 
 html,
@@ -156,6 +165,52 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Precision top inner-highlight & surface elevation */
+.theme-panel {
+  box-shadow: var(--panel-highlight), var(--panel-shadow);
+}
+
+[data-theme="bento"] .theme-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Swiss Kinetic Lab React-Flow-style dot grid behind history visualizer */
+[data-theme="swiss"] .dll-canvas-bg {
+  background-color: #FAFAFA;
+  background-image: radial-gradient(#D4D4D8 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+
+/* Floating Bento Deck cursor-tracking radial border glow */
+.bento-glow {
+  position: relative;
+}
+
+[data-theme="bento"] .bento-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    360px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(129, 140, 248, 0.55),
+    rgba(56, 189, 248, 0.25) 40%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+[data-theme="bento"] .bento-glow:hover::before {
+  opacity: 1;
 }
 
 .bhtce-scroll {
