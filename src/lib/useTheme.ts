@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeId = 'filament' | 'daylight' | 'obsidian';
+export type ThemeId = 'precision' | 'swiss' | 'bento';
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -12,43 +12,43 @@ export interface ThemeMeta {
 
 export const THEME_OPTIONS: ThemeMeta[] = [
   {
-    id: 'filament',
-    label: 'Filament',
-    swatch: '#9A8CFF',
-    themeColor: '#06060A',
-    description: 'Nocturnal violet-black & teal cursor',
+    id: 'precision',
+    label: 'Precision Dark',
+    swatch: '#22D3EE',
+    themeColor: '#09090B',
+    description: 'Obsidian #09090B · 1px borders · indigo & electric cyan',
   },
   {
-    id: 'daylight',
-    label: 'Daylight',
-    swatch: '#5B46E5',
-    themeColor: '#F5F6FA',
-    description: 'Crisp high-contrast paper light mode',
+    id: 'swiss',
+    label: 'Swiss Lab',
+    swatch: '#059669',
+    themeColor: '#FAFAFA',
+    description: 'Warm-white #FAFAFA · dot-grid canvas · punchy signals',
   },
   {
-    id: 'obsidian',
-    label: 'Obsidian',
-    swatch: '#38BDF8',
-    themeColor: '#060A10',
-    description: 'Deep navy terminal cyan & mint',
+    id: 'bento',
+    label: 'Bento Deck',
+    swatch: '#818CF8',
+    themeColor: '#080A12',
+    description: 'macOS chrome · glass Bento cards · cursor border glow',
   },
 ];
 
 const STORAGE_KEY = 'bhtce-theme';
 
 function isThemeId(value: string | null): value is ThemeId {
-  return value === 'filament' || value === 'daylight' || value === 'obsidian';
+  return value === 'precision' || value === 'swiss' || value === 'bento';
 }
 
 function readInitialTheme(): ThemeId {
-  if (typeof window === 'undefined') return 'filament';
+  if (typeof window === 'undefined') return 'precision';
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (isThemeId(stored)) return stored;
   } catch {
     // Ignore storage read errors in restricted contexts
   }
-  return 'filament';
+  return 'precision';
 }
 
 function applyThemeToDom(theme: ThemeId) {
