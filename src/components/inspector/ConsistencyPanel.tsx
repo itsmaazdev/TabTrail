@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { CheckCircle2, FlaskConical, ShieldCheck, Wrench, XCircle } from 'lucide-react';
 import type { InvariantResult } from '../../types/engine';
 import type { FaultType } from '../../engine/contract';
@@ -21,17 +23,48 @@ export default function ConsistencyPanel({
   onInjectFault,
 }: ConsistencyPanelProps) {
   const failed = invariants.filter((item) => !item.passed);
+  const failedKey = failed.map((item) => item.id).join(',');
+  const prevFailedKeyRef = useRef<string>(failedKey);
+  const [shakeTick, setShakeTick] = useState(0);
+
+  useEffect(() => {
+    if (failed.length > 0 && failedKey !== prevFailedKeyRef.current) {
+      setShakeTick((tick) => tick + 1);
+    }
+    prevFailedKeyRef.current = failedKey;
+  }, [failed.length, failedKey]);
+
+  const isFaulted = failed.length > 0;
 
   return (
-    <section
+    <motion.section
+      key={`consistency-card-${shakeTick}`}
       onMouseMove={handlePointerGlow}
-      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+      initial={isFaulted && shakeTick > 0 ? { x: 0 } : false}
+      animate={
+        isFaulted
+          ? {
+              x: [-5, 5, -4, 4, 0],
+              boxShadow: '0 0 36px -8px rgba(251, 113, 133, 0.45)',
+            }
+          : {
+              x: 0,
+              boxShadow: '0 0 24px -14px rgba(52, 211, 153, 0.28)',
+            }
+      }
+      transition={{
+        x: { duration: 0.36, ease: 'easeInOut' },
+        boxShadow: { duration: 0.25 },
+      }}
+      className={`theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border bg-surface-1 transition-colors ${
+        isFaulted ? 'border-fail/55' : 'border-line'
+      }`}
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
         <div className="flex items-center gap-2">
           <ShieldCheck
             size={15}
-            className={failed.length === 0 ? 'text-pass' : 'text-fail'}
+            className={!isFaulted ? 'text-pass' : 'text-fail'}
             aria-hidden="true"
           />
           <div>
@@ -44,7 +77,7 @@ export default function ConsistencyPanel({
         <div className="flex items-center gap-2">
           <span
             className={`rounded-[var(--radius-sm)] border px-2 py-1 font-mono text-xs font-semibold tabular-nums ${
-              failed.length === 0
+              !isFaulted
                 ? 'border-pass/30 bg-pass/10 text-pass'
                 : 'border-fail/30 bg-fail/10 text-fail'
             }`}
@@ -109,6 +142,6 @@ export default function ConsistencyPanel({
           drops orphans and restores a single acyclic head → tail list.
         </p>
       </div>
-    </section>
+    </motion.section>
   );
 }
