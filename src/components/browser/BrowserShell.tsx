@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import type { BrowserEngineState, EngineAction } from '../../engine';
-import { NEW_TAB_URL } from '../../engine';
+import type { HistoryNode } from '../../types/engine';
+import type { BrowserEngineState, CycleMode, EngineAction } from '../../engine';
+import { NEW_TAB_URL, readHistoryChain } from '../../engine';
 import TabStrip from './TabStrip';
 import NavigationBar from './NavigationBar';
 import PageView from './PageView';
@@ -9,13 +11,55 @@ interface BrowserShellProps {
   state: BrowserEngineState;
   onDispatch: (action: EngineAction) => void;
   onDismissError: () => void;
+  cycleMode?: CycleMode;
+  onChangeCycleMode?: (mode: CycleMode) => void;
+  isPreview?: boolean;
+}
+
+interface PrunedTrail {
+  tabId: string;
+  seq: number;
+  nodes: HistoryNode[];
 }
 
 export default function BrowserShell({
   state,
   onDispatch,
   onDismissError,
+  cycleMode: controlledMode,
+  onChangeCycleMode,
+  isPreview = false,
 }: BrowserShellProps) {
+  const [localCycleMode, setLocalCycleMode] = useState<CycleMode>('LINEAR');
+  const cycleMode = controlledMode ?? localCycleMode;
+  const setCycleMode = onChangeCycleMode ?? setLocalCycleMode;
+
+  const prevStateRef = useRef<BrowserEngineState>(state);
+  const [prunedTrail, setPrunedTrail] = useState<PrunedTrail | null>(null);
+
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    const last = state.actionLog[state.actionLog.length - 1];
+
+    if (prev.seqCounter !== state.seqCounter && last) {
+      if (last.actionType === 'VISIT' && last.truncatedCount > 0 && last.tabId) {
+        const prevTab = prev.tabs.find((t) => t.id === last.tabId);
+        if (prevTab && prevTab.history.currentId) {
+          const prevChain = readHistoryChain(prevTab.history);
+          const idx = prevChain.findIndex((n) => n.id === prevTab.history.currentId);
+          const removed = idx >= 0 ? prevChain.slice(idx + 1) : [];
+          if (removed.length > 0) {
+            setPrunedTrail({ tabId: last.tabId, seq: last.seq, nodes: removed });
+          }
+        }
+      } else {
+        setPrunedTrail(null);
+      }
+    }
+
+    prevStateRef.current = state;
+  }, [state]);
+
   const activeTab = state.tabs.find((tab) => tab.id === state.activeTabId);
   const page =
     activeTab && activeTab.history.currentId
@@ -25,24 +69,42 @@ export default function BrowserShell({
   const canGoForward = Boolean(page?.nextId && activeTab?.history.nodes[page.nextId]);
   const currentUrl = page?.url ?? NEW_TAB_URL;
   const lastRecord = state.actionLog[state.actionLog.length - 1];
-
   const failedChecks = lastRecord?.invariantSummary.failed ?? 0;
 
+  const activePrunedNodes =
+    prunedTrail && prunedTrail.tabId === state.activeTabId ? prunedTrail.nodes : [];
+
+  function handleJumpSteps(delta: number) {
+    if (isPreview || delta === 0) return;
+    const action: EngineAction = delta < 0 ? { type: 'BACK' } : { type: 'FORWARD' };
+    const steps = Math.abs(delta);
+    for (let i = 0; i < steps; i += 1) {
+      onDispatch(action);
+    }
+  }
+
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0e1117] shadow-[0_40px_120px_-70px_rgba(56,189,248,0.6)]">
+    <section className="min-w-0 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      {/* Window Scope: Tabs, New Tab, Linear/MRU switcher, Cycle controls, Animated MRU Stack */}
       <TabStrip
         tabs={state.tabs}
         activeTabId={state.activeTabId}
         mruOrder={state.mruOrder}
+        cycleMode={cycleMode}
+        onChangeCycleMode={setCycleMode}
+        onCycle={(direction, mode) => onDispatch({ type: 'CYCLE_TAB', direction, mode })}
         onSwitchTab={(tabId) => onDispatch({ type: 'SWITCH_TAB', tabId })}
         onCloseTab={(tabId) => onDispatch({ type: 'CLOSE_TAB', tabId })}
         onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
       />
+
+      {/* Page Scope: Back, Forward, Reload, Smart URL Address Bar */}
       <NavigationBar
         canGoBack={canGoBack}
         canGoForward={canGoForward}
         currentUrl={currentUrl}
         syncKey={state.seqCounter}
+        showWindowControls={false}
         onVisit={(url) => onDispatch({ type: 'VISIT', url })}
         onBack={() => onDispatch({ type: 'BACK' })}
         onForward={() => onDispatch({ type: 'FORWARD' })}
@@ -52,7 +114,7 @@ export default function BrowserShell({
       />
 
       {state.lastError && (
-        <div className="bhtce-fade flex items-start justify-between gap-3 border-b border-rose-400/20 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-200">
+        <div className="bhtce-fade flex items-start justify-between gap-3 border-b border-fail/25 bg-fail/10 px-3.5 py-2 text-xs text-fail">
           <span className="min-w-0 truncate" title={state.lastError}>
             {state.lastError}
           </span>
@@ -61,33 +123,40 @@ export default function BrowserShell({
             onClick={onDismissError}
             aria-label="Dismiss error"
             title="Dismiss error"
-            className="shrink-0 rounded p-0.5 text-rose-300/80 transition-colors hover:bg-rose-400/10 hover:text-rose-100"
+            className="shrink-0 rounded p-0.5 text-fail/80 transition-colors hover:bg-fail/15 hover:text-fail"
           >
-            <X size={12} />
+            <X size={13} aria-hidden="true" />
           </button>
         </div>
       )}
 
-      <PageView tab={activeTab} />
+      {/* Interactive Node-and-Edge Doubly-Linked List Canvas */}
+      <PageView
+        tab={activeTab}
+        prunedNodes={activePrunedNodes}
+        onDismissPruned={() => setPrunedTrail(null)}
+        onJumpSteps={handleJumpSteps}
+        onQuickVisit={(url) => onDispatch({ type: 'VISIT', url })}
+      />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 bg-[#0b0e14] px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-well px-4 py-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`inline-flex h-1.5 w-1.5 shrink-0 rounded-full ${
+            className={`inline-flex h-2 w-2 shrink-0 rounded-full ${
               lastRecord?.status === 'ERROR'
-                ? 'bg-rose-400'
+                ? 'bg-fail'
                 : lastRecord?.status === 'BLOCKED'
-                  ? 'bg-amber-400'
-                  : 'bg-emerald-400'
+                  ? 'bg-warn'
+                  : 'bg-pass'
             }`}
           />
-          <span className="truncate text-slate-300" title={lastRecord?.message}>
+          <span className="truncate text-ink-2" title={lastRecord?.message}>
             {lastRecord?.message ?? 'Ready — every action runs the consistency engine.'}
           </span>
         </div>
         <span
-          className={`shrink-0 text-[10px] ${
-            failedChecks === 0 ? 'text-emerald-400/90' : 'text-rose-400'
+          className={`shrink-0 font-mono tabular-nums ${
+            failedChecks === 0 ? 'text-pass' : 'text-fail'
           }`}
         >
           {lastRecord
