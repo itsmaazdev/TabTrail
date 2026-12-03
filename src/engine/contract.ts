@@ -16,6 +16,8 @@ import type {
   InvariantResult,
 } from '../types/engine';
 
+export type { InvariantId };
+
 export type CycleDirection = 'NEXT' | 'PREV';
 export type CycleMode = 'LINEAR' | 'MRU';
 
