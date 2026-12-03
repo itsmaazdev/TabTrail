@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { LayoutGroup, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Plus, Shuffle, X } from 'lucide-react';
 import type { Tab } from '../../types/engine';
 import type { CycleDirection, CycleMode } from '../../engine';
@@ -35,108 +35,81 @@ export default function TabStrip({
   onCloseTab,
   onOpenTab,
 }: TabStripProps) {
-  const mruItemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
-
-  // FLIP horizontal animation when MRU stack reorders
-  useLayoutEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const nextRects = new Map<string, DOMRect>();
-    mruOrder.forEach((tabId) => {
-      const el = mruItemRefs.current.get(tabId);
-      if (el) nextRects.set(tabId, el.getBoundingClientRect());
-    });
-
-    if (!prefersReduced) {
-      mruOrder.forEach((tabId) => {
-        const el = mruItemRefs.current.get(tabId);
-        const prev = prevRectsRef.current.get(tabId);
-        const next = nextRects.get(tabId);
-        if (!el || !prev || !next) return;
-
-        const dx = prev.left - next.left;
-        const dy = prev.top - next.top;
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-
-        el.style.transition = 'none';
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-        requestAnimationFrame(() => {
-          el.style.transition = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)';
-          el.style.transform = '';
-        });
-      });
-    }
-
-    prevRectsRef.current = nextRects;
-  }, [mruOrder]);
-
   return (
     <div className="select-none border-b border-line bg-well">
       {/* Window-Scope Top Bar: Open Tabs + New Tab + Linear/MRU Cycle Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-2">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <div
-            role="tablist"
-            aria-label="Open browser tabs"
-            className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
-          >
-            {tabs.map((tab) => {
-              const isActive = tab.id === activeTabId;
-              const title = activePageTitle(tab);
-              const label = `${tabLabel(tab.id)} · ${title}`;
-              const nodeCount = readHistoryChain(tab.history).length;
+          <LayoutGroup id="studio-tab-strip">
+            <div
+              role="tablist"
+              aria-label="Open browser tabs"
+              className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
+            >
+              {tabs.map((tab) => {
+                const isActive = tab.id === activeTabId;
+                const title = activePageTitle(tab);
+                const label = `${tabLabel(tab.id)} · ${title}`;
+                const nodeCount = readHistoryChain(tab.history).length;
 
-              return (
-                <div
-                  key={tab.id}
-                  role="presentation"
-                  className={`group flex max-w-[190px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 transition-colors ${
-                    isActive
-                      ? 'border-filament/50 bg-surface-2 text-ink-1 shadow-[inset_0_1px_0_rgba(154,140,255,0.22)]'
-                      : 'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-2'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    title={label}
-                    onClick={() => onSwitchTab(tab.id)}
-                    className="flex min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                return (
+                  <div
+                    key={tab.id}
+                    role="presentation"
+                    className={`group relative flex max-w-[190px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 transition-colors ${
+                      isActive
+                        ? 'border-transparent text-ink-1'
+                        : 'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-2'
+                    }`}
                   >
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isActive ? 'bg-cursor' : 'bg-ink-4'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate text-xs font-medium">{label}</span>
-                    <span className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums">
-                      ({nodeCount})
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onCloseTab(tab.id)}
-                    aria-label={`Close ${tabLabel(tab.id)}`}
-                    title={`Close ${tabLabel(tab.id)}`}
-                    className="shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-                  >
-                    <X size={12} aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    {isActive && (
+                      <motion.span
+                        layoutId="active-tab-pill"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] border border-filament/60 bg-surface-2 shadow-[inset_0_1px_0_rgba(154,140,255,0.28)]"
+                      />
+                    )}
+
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      title={label}
+                      onClick={() => onSwitchTab(tab.id)}
+                      className="relative z-10 flex min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          isActive ? 'bg-cursor' : 'bg-ink-4'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-xs font-medium">{label}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums">
+                        ({nodeCount})
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCloseTab(tab.id)}
+                      aria-label={`Close ${tabLabel(tab.id)}`}
+                      title={`Close ${tabLabel(tab.id)}`}
+                      className="relative z-10 shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+                    >
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           <button
             type="button"
             onClick={onOpenTab}
             aria-label="Open a new tab"
-            title="Open a new tab"
+            title="Open a new tab (Alt+T)"
             className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-dashed border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-filament hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <Plus size={13} aria-hidden="true" />
@@ -181,7 +154,7 @@ export default function TabStrip({
             <button
               type="button"
               onClick={() => onCycle('PREV', cycleMode)}
-              title={`Cycle previous tab (${cycleMode.toLowerCase()} order)`}
+              title={`Cycle previous tab (${cycleMode.toLowerCase()} order · Alt+[)`}
               aria-label="Cycle previous tab"
               className="flex h-7 w-7 items-center justify-center border-r border-line text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
             >
@@ -193,7 +166,7 @@ export default function TabStrip({
             <button
               type="button"
               onClick={() => onCycle('NEXT', cycleMode)}
-              title={`Cycle next tab (${cycleMode.toLowerCase()} order)`}
+              title={`Cycle next tab (${cycleMode.toLowerCase()} order · Alt+])`}
               aria-label="Cycle next tab"
               className="flex h-7 w-7 items-center justify-center border-l border-line text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
             >
@@ -220,12 +193,10 @@ export default function TabStrip({
             const title = tab ? activePageTitle(tab) : 'Unknown';
 
             return (
-              <button
+              <motion.button
                 key={tabId}
-                ref={(el) => {
-                  if (el) mruItemRefs.current.set(tabId, el);
-                  else mruItemRefs.current.delete(tabId);
-                }}
+                layout
+                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 type="button"
                 role="listitem"
                 onClick={() => onSwitchTab(tabId)}
@@ -248,7 +219,7 @@ export default function TabStrip({
                     now
                   </span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
