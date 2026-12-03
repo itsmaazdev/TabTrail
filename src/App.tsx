@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   ArrowLeft,
   Eye,
@@ -136,19 +137,26 @@ export default function App() {
     .map((failure) => `${failure.id}: ${failure.message}`)
     .join('\n');
 
+  const lastRecord = displayState.actionLog[displayState.actionLog.length - 1];
+  const shimmerSeq =
+    report.passed && lastRecord?.status === 'OK' ? lastRecord.seq : 0;
+
   if (route === 'landing') {
     return (
-      <LandingPage
-        theme={theme}
-        onChangeTheme={setTheme}
-        onLaunchEngine={handleLaunchEngine}
-        onLaunchPreset={handleLaunchPreset}
-      />
+      <MotionConfig reducedMotion="user">
+        <LandingPage
+          theme={theme}
+          onChangeTheme={setTheme}
+          onLaunchEngine={handleLaunchEngine}
+          onLaunchPreset={handleLaunchPreset}
+        />
+      </MotionConfig>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink-1">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink-1">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -189,20 +197,32 @@ export default function App() {
             <ThemeSwitcher theme={theme} onChangeTheme={setTheme} />
             <span
               title={violationDetail || 'All six invariants pass'}
-              className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-semibold tabular-nums ${
+              className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-semibold tabular-nums ${
                 report.passed
                   ? 'border-pass/30 bg-pass/10 text-pass'
                   : 'border-fail/30 bg-fail/10 text-fail'
               }`}
             >
-              {report.passed ? (
-                <ShieldCheck size={13} aria-hidden="true" />
-              ) : (
-                <ShieldAlert size={13} aria-hidden="true" />
+              {shimmerSeq > 0 && (
+                <motion.span
+                  key={`shimmer-${shimmerSeq}`}
+                  aria-hidden="true"
+                  initial={{ x: '-120%', opacity: 0.75 }}
+                  animate={{ x: '220%', opacity: 0 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-pass/55 to-transparent"
+                />
               )}
-              {report.passed
-                ? `${report.passedCount}/${report.total} Invariants OK`
-                : 'Consistency Violation'}
+              {report.passed ? (
+                <ShieldCheck size={13} className="relative z-10" aria-hidden="true" />
+              ) : (
+                <ShieldAlert size={13} className="relative z-10" aria-hidden="true" />
+              )}
+              <span className="relative z-10">
+                {report.passed
+                  ? `${report.passedCount}/${report.total} Invariants OK`
+                  : 'Consistency Violation'}
+              </span>
             </span>
             {!inspectorOpen && (
               <button
@@ -288,5 +308,6 @@ export default function App() {
         </div>
       </main>
     </div>
+    </MotionConfig>
   );
 }
