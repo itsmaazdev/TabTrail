@@ -11,11 +11,33 @@ import { createInitialState, dispatchEngineAction, runCommandScript } from '../.
 afterEach(cleanup);
 
 describe('Workspace refactor', () => {
-  it('auto-normalizes bare single-word domains while preserving malformed URLs', () => {
+  it('auto-normalizes bare single-word domains and localhost while preserving malformed URLs', () => {
     expect(resolveSmartUrl('google')).toBe('google.com');
+    expect(resolveSmartUrl('localhost')).toBe('http://localhost');
+    expect(resolveSmartUrl('localhost:5173')).toBe('http://localhost:5173');
+    expect(resolveSmartUrl('127.0.0.1:8080')).toBe('http://127.0.0.1:8080');
     expect(resolveSmartUrl('github.com')).toBe('github.com');
     expect(resolveSmartUrl('http://')).toBe('http://');
     expect(resolveSmartUrl('   ')).toBe('   ');
+  });
+
+  it('renders interactive simulated page viewport and dispatches VISIT when clicking page links', () => {
+    const onDispatch = vi.fn();
+    const state = dispatchEngineAction(createInitialState(), {
+      type: 'VISIT',
+      url: 'google.com',
+    }).state;
+
+    render(<BrowserShell state={state} onDispatch={onDispatch} onDismissError={vi.fn()} />);
+
+    expect(screen.getByPlaceholderText(/Search Google inside simulator/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open site/i })).toHaveAttribute(
+      'href',
+      'https://google.com/',
+    );
+
+    fireEvent.click(screen.getByText(/Wikipedia — Doubly linked list/i));
+    expect(onDispatch).toHaveBeenCalledWith({ type: 'VISIT', url: 'wikipedia.org' });
   });
 
   it('renders pruned ghost nodes after BACK -> VISIT and allows clicking DLL nodes to jump', () => {
