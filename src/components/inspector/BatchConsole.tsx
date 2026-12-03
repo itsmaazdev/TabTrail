@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, RotateCcw, Terminal } from 'lucide-react';
+import { AlertTriangle, Play, RotateCcw, Terminal } from 'lucide-react';
 import type { ScriptRunOutcome } from '../../engine/contract';
 import { EXAMPLE_SCRIPT } from '../../engine/scriptRunner';
 import { STATUS_TONES } from './meta';
@@ -7,6 +7,12 @@ import { STATUS_TONES } from './meta';
 interface BatchConsoleProps {
   onRun: (script: string) => ScriptRunOutcome;
 }
+
+const INVALID_URL_DEMO_SCRIPT = `# Error-handling demo — malformed and unsupported URLs
+VISIT http://
+VISIT ftp://unsupported.example
+VISIT not a valid url
+`;
 
 const SYNTAX_TONE = 'border-rose-400/25 bg-rose-400/10 text-rose-300';
 
@@ -17,45 +23,56 @@ export default function BatchConsole({ onRun }: BatchConsoleProps) {
   const succeeded = result ? result.lines.filter((line) => line.status === 'OK').length : 0;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/10 bg-[#0e1117]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
+    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2">
-          <Terminal size={15} className="text-sky-300" />
+          <Terminal size={15} className="text-filament" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">Batch command script</h2>
-            <p className="text-[11px] text-slate-500">
+            <h2 className="text-sm font-semibold text-ink-1">Batch command script</h2>
+            <p className="text-xs text-ink-3">
               One action per line — invalid lines are reported and skipped.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setScript(INVALID_URL_DEMO_SCRIPT);
+              setResult(onRun(INVALID_URL_DEMO_SCRIPT));
+            }}
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-fail/30 bg-fail/10 px-2.5 py-1 text-xs font-medium text-fail transition-colors hover:bg-fail/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <AlertTriangle size={12} aria-hidden="true" />
+            Test Invalid URL
+          </button>
           <button
             type="button"
             onClick={() => {
               setScript(EXAMPLE_SCRIPT);
               setResult(null);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[10px] font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <RotateCcw size={11} />
+            <RotateCcw size={12} aria-hidden="true" />
             Example
           </button>
           <button
             type="button"
             onClick={() => setResult(onRun(script))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/30 bg-sky-400/15 px-2 py-1 text-[10px] font-semibold text-sky-200 transition-colors hover:bg-sky-400/25"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament bg-filament px-2.5 py-1 text-xs font-semibold text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <Play size={11} />
+            <Play size={12} aria-hidden="true" />
             Run script
           </button>
         </div>
       </header>
 
-      <div className="grid gap-4 p-4 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+      <div className="grid gap-4 p-4 lg:grid-cols-2 xl:grid-cols-1">
         <div>
           <label
             htmlFor="batch-script"
-            className="mb-1.5 block text-[10px] uppercase tracking-wider text-slate-500"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-ink-3"
           >
             Script
           </label>
@@ -63,56 +80,56 @@ export default function BatchConsole({ onRun }: BatchConsoleProps) {
             id="batch-script"
             value={script}
             onChange={(event) => setScript(event.target.value)}
-            rows={13}
+            rows={10}
             spellCheck={false}
-            className="w-full resize-y rounded-lg border border-white/10 bg-[#090c12] p-3 font-mono text-[11px] leading-relaxed text-slate-200 outline-none transition-colors focus:border-sky-400/60 bhtce-scroll"
+            className="bhtce-scroll w-full resize-y rounded-[var(--radius-md)] border border-line bg-well p-3 font-mono text-xs leading-relaxed text-ink-1 outline-none transition-colors focus:border-filament"
           />
-          <p className="mt-2 font-mono text-[9px] leading-relaxed text-slate-500">
+          <p className="mt-2 font-mono text-[11px] leading-relaxed text-ink-3">
             VISIT url · BACK · FORWARD · NEW_TAB [url] · SWITCH 1|tab_1 · CLOSE [1|tab_1] ·
             CYCLE_NEXT [LINEAR|MRU] · CYCLE_PREV [LINEAR|MRU]
           </p>
         </div>
 
         <div>
-          <p className="mb-1.5 flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-500">
+          <p className="mb-1.5 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-ink-3">
             <span>Execution trace</span>
             {result && (
-              <span className="normal-case tracking-normal text-slate-600">
+              <span className="normal-case tracking-normal text-ink-3 tabular-nums">
                 {succeeded}/{result.lines.length} succeeded
               </span>
             )}
           </p>
           {result ? (
-            <div className="max-h-[286px] space-y-1.5 overflow-auto rounded-lg border border-white/10 bg-[#090c12] p-2 bhtce-scroll">
+            <div className="bhtce-scroll max-h-[240px] space-y-1.5 overflow-auto rounded-[var(--radius-md)] border border-line bg-well p-2">
               {result.lines.length === 0 && (
-                <p className="px-2 py-6 text-center text-[11px] text-slate-500">
+                <p className="px-2 py-6 text-center text-xs text-ink-3">
                   The script had no executable lines.
                 </p>
               )}
               {result.lines.map((line) => (
                 <div
                   key={`${line.lineNumber}-${line.input}`}
-                  className="flex items-start gap-2 rounded-md border border-white/5 bg-white/[0.02] px-2 py-1.5"
+                  className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-line bg-surface-2/60 px-2.5 py-1.5"
                 >
-                  <span className="w-6 shrink-0 pt-0.5 font-mono text-[9px] text-slate-600">
+                  <span className="w-6 shrink-0 pt-0.5 font-mono text-[11px] text-ink-3 tabular-nums">
                     {line.lineNumber}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[10px] text-slate-200">{line.input}</p>
+                    <p className="truncate font-mono text-xs text-ink-1">{line.input}</p>
                     <p
-                      className={`text-[10px] ${
+                      className={`text-[11px] ${
                         line.status === 'OK'
-                          ? 'text-slate-500'
+                          ? 'text-ink-3'
                           : line.status === 'SYNTAX_ERROR'
-                            ? 'text-rose-300'
-                            : 'text-amber-300'
+                            ? 'text-fail'
+                            : 'text-warn'
                       }`}
                     >
                       {line.message}
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-semibold ${
+                    className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                       line.status === 'SYNTAX_ERROR' ? SYNTAX_TONE : STATUS_TONES[line.status]
                     }`}
                   >
@@ -122,8 +139,8 @@ export default function BatchConsole({ onRun }: BatchConsoleProps) {
               ))}
             </div>
           ) : (
-            <div className="flex h-[286px] items-center justify-center rounded-lg border border-dashed border-white/10 bg-[#090c12] px-6 text-center text-[11px] text-slate-500">
-              Run the script to replay every command through the engine and see the logged statuses.
+            <div className="flex h-[200px] items-center justify-center rounded-[var(--radius-md)] border border-dashed border-line bg-well px-6 text-center text-xs text-ink-3">
+              Run the script or click Test Invalid URL to replay commands through the engine.
             </div>
           )}
         </div>
