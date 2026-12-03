@@ -97,4 +97,31 @@ describe('Workspace refactor', () => {
     expect(onRun).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/3 lines|0\/3 succeeded/i)).toBeInTheDocument();
   });
+
+  it('triggers Floating Tab-Cycle HUD and keyboard shortcuts outside inputs', () => {
+    const onDispatch = vi.fn();
+    let state = createInitialState();
+    state = runCommandScript(state, 'VISIT google.com\nNEW_TAB github.com').state;
+
+    render(<BrowserShell state={state} onDispatch={onDispatch} onDismissError={vi.fn()} />);
+
+    // Alt+] triggers CYCLE_TAB NEXT and reveals Floating Tab-Cycle HUD
+    fireEvent.keyDown(window, { key: ']', altKey: true });
+    expect(onDispatch).toHaveBeenCalledWith({
+      type: 'CYCLE_TAB',
+      direction: 'NEXT',
+      mode: 'LINEAR',
+    });
+    expect(screen.getByText(/Tab Cycle Ring/i)).toBeInTheDocument();
+
+    // Alt+ArrowLeft outside input dispatches BACK
+    fireEvent.keyDown(window, { key: 'ArrowLeft', altKey: true });
+    expect(onDispatch).toHaveBeenCalledWith({ type: 'BACK' });
+
+    // Events inside input should be ignored
+    onDispatch.mockClear();
+    const input = screen.getByLabelText('Address bar');
+    fireEvent.keyDown(input, { key: '[', altKey: true });
+    expect(onDispatch).not.toHaveBeenCalled();
+  });
 });
