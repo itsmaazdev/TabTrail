@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +20,8 @@ interface NavigationBarProps {
   currentUrl: string;
   /** Bumps on every engine action so the field re-syncs after RESET/errors. */
   syncKey?: number;
+  /** Bumps on VISIT/RELOAD actions to fire the 2px address-bar progress beam. */
+  progressTrigger?: number;
   /** When false, Window-scope cycling and New Tab controls are hosted in TabStrip. */
   showWindowControls?: boolean;
   onVisit: (url: string) => void;
@@ -57,6 +60,7 @@ export default function NavigationBar({
   canGoForward,
   currentUrl,
   syncKey,
+  progressTrigger = 0,
   showWindowControls = true,
   onVisit,
   onBack,
@@ -67,6 +71,7 @@ export default function NavigationBar({
 }: NavigationBarProps) {
   const [draft, setDraft] = useState(currentUrl);
   const [mode, setMode] = useState<CycleMode>('LINEAR');
+  const [localBeamTick, setLocalBeamTick] = useState(0);
 
   useEffect(() => {
     setDraft(currentUrl);
@@ -74,16 +79,24 @@ export default function NavigationBar({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setLocalBeamTick((tick) => tick + 1);
     onVisit(resolveSmartUrl(draft));
   };
 
+  const handleReload = () => {
+    setLocalBeamTick((tick) => tick + 1);
+    onReload();
+  };
+
+  const beamKey = progressTrigger + localBeamTick;
+
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-1 px-3 py-2.5">
+    <div className="relative flex flex-wrap items-center gap-2 overflow-hidden border-b border-line bg-surface-1 px-3 py-2.5">
       <div className="flex select-none items-center gap-1" role="group" aria-label="Page navigation">
         <button
           type="button"
           onClick={onBack}
-          title={canGoBack ? 'Back' : 'Back — already at start of history'}
+          title={canGoBack ? 'Back (Alt+Left)' : 'Back — already at start of history'}
           aria-label="Back"
           className={`${ROUND_BUTTON} ${canGoBack ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
         >
@@ -92,7 +105,7 @@ export default function NavigationBar({
         <button
           type="button"
           onClick={onForward}
-          title={canGoForward ? 'Forward' : 'Forward — no forward history available'}
+          title={canGoForward ? 'Forward (Alt+Right)' : 'Forward — no forward history available'}
           aria-label="Forward"
           className={`${ROUND_BUTTON} ${canGoForward ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
         >
@@ -100,7 +113,7 @@ export default function NavigationBar({
         </button>
         <button
           type="button"
-          onClick={onReload}
+          onClick={handleReload}
           title="Reload the current page"
           aria-label="Reload"
           className={ROUND_BUTTON}
@@ -189,6 +202,18 @@ export default function NavigationBar({
             New tab
           </button>
         </>
+      )}
+
+      {/* 2px Address-Bar Progress Beam (220ms) on VISIT / RELOAD */}
+      {beamKey > 0 && (
+        <motion.span
+          key={`nav-beam-${beamKey}`}
+          aria-hidden="true"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: 1, opacity: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-filament via-cursor to-filament shadow-[0_0_8px_var(--color-cursor)]"
+        />
       )}
     </div>
   );
