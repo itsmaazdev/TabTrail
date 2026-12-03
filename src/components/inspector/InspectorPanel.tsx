@@ -25,7 +25,7 @@ interface InspectorPanelProps {
 }
 
 const PANEL_BUTTON =
-  'inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-medium transition-colors';
+  'inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap';
 const PANEL_ACTIVE = 'border-filament/50 bg-filament-quiet text-ink-1';
 const PANEL_IDLE =
   'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-1';
@@ -52,16 +52,16 @@ export default function InspectorPanel({
 
   return (
     <aside className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => setPanel('log')}
             className={`${PANEL_BUTTON} ${panel === 'log' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
-            <Activity size={12} aria-hidden="true" />
-            Action Log
-            <span className="font-mono text-[11px] text-ink-3 tabular-nums">
+            <Activity size={11} aria-hidden="true" />
+            Log
+            <span className="font-mono text-[10px] text-ink-3 tabular-nums">
               {state.actionLog.length}
             </span>
           </button>
@@ -70,10 +70,10 @@ export default function InspectorPanel({
             onClick={() => setPanel('consistency')}
             className={`${PANEL_BUTTON} ${panel === 'consistency' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
-            <ShieldCheck size={12} aria-hidden="true" />
-            Consistency
+            <ShieldCheck size={11} aria-hidden="true" />
+            Checks
             <span
-              className={`font-mono text-[11px] tabular-nums ${
+              className={`font-mono text-[10px] tabular-nums ${
                 report.failedCount === 0 ? 'text-pass' : 'text-fail'
               }`}
             >
@@ -85,16 +85,16 @@ export default function InspectorPanel({
             onClick={() => setPanel('state')}
             className={`${PANEL_BUTTON} ${panel === 'state' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
-            <Layers size={12} aria-hidden="true" />
-            State JSON
+            <Layers size={11} aria-hidden="true" />
+            State
           </button>
           <button
             type="button"
             onClick={() => setPanel('batch')}
             className={`${PANEL_BUTTON} ${panel === 'batch' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
-            <Terminal size={12} aria-hidden="true" />
-            Batch Script
+            <Terminal size={11} aria-hidden="true" />
+            Batch
           </button>
         </div>
 
@@ -104,10 +104,9 @@ export default function InspectorPanel({
             onClick={onCollapse}
             aria-label="Collapse inspector"
             title="Collapse inspector drawer"
-            className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2 py-1 text-xs text-ink-3 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2 py-1 text-[11px] text-ink-3 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <PanelRightClose size={13} aria-hidden="true" />
-            <span className="hidden sm:inline">Collapse</span>
+            <PanelRightClose size={12} aria-hidden="true" />
           </button>
         )}
       </div>
