@@ -124,7 +124,7 @@ export default function NavigationBar({
         />
         <button
           type="submit"
-          className="shrink-0 rounded-[var(--radius-sm)] bg-filament px-2.5 py-1 text-xs font-semibold text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="shrink-0 rounded-[var(--radius-sm)] bg-filament px-2.5 py-1 text-xs font-semibold text-on-filament transition-colors hover:bg-filament-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Visit
         </button>
