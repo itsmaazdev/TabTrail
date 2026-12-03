@@ -1,22 +1,35 @@
 import { ArrowRight, Play, ShieldCheck } from 'lucide-react';
 import type { PresetId } from '../../content/landing';
 import { LANDING_FOOTER, LANDING_HERO, LANDING_NAV } from '../../content/landing';
+import type { ThemeId } from '../../lib/useTheme';
+import ThemeSwitcher from '../ThemeSwitcher';
 import HeroPreview from './HeroPreview';
 import FeatureBento from './FeatureBento';
 import GuidedPresets from './GuidedPresets';
 
 interface LandingPageProps {
+  theme: ThemeId;
+  onChangeTheme: (theme: ThemeId) => void;
   onLaunchEngine: () => void;
   onLaunchPreset: (presetId: PresetId) => void;
 }
 
-export default function LandingPage({ onLaunchEngine, onLaunchPreset }: LandingPageProps) {
+export default function LandingPage({
+  theme,
+  onChangeTheme,
+  onLaunchEngine,
+  onLaunchPreset,
+}: LandingPageProps) {
   return (
     <div className="min-h-screen bg-canvas text-ink-1">
-      {/* Subtle single ambient radial gradient at <=6% opacity */}
+      {/* Subtle single ambient radial gradient adapting to active theme */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(154,140,255,0.06),transparent_75%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[520px]"
+        style={{
+          background:
+            'radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--color-filament) 7%, transparent), transparent 75%)',
+        }}
       />
 
       {/* Top Navigation */}
@@ -47,14 +60,17 @@ export default function LandingPage({ onLaunchEngine, onLaunchPreset }: LandingP
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={onLaunchEngine}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament/40 bg-filament px-3.5 py-1.5 text-sm font-medium text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            {LANDING_NAV.cta}
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <ThemeSwitcher theme={theme} onChangeTheme={onChangeTheme} />
+            <button
+              type="button"
+              onClick={onLaunchEngine}
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament/40 bg-filament px-3.5 py-1.5 text-sm font-medium text-on-filament transition-colors hover:bg-filament-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {LANDING_NAV.cta}
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -76,7 +92,7 @@ export default function LandingPage({ onLaunchEngine, onLaunchPreset }: LandingP
               <button
                 type="button"
                 onClick={onLaunchEngine}
-                className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-filament bg-filament px-5 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-filament bg-filament px-5 py-2.5 text-sm font-semibold text-on-filament transition-colors hover:bg-filament-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {LANDING_HERO.primaryCta}
                 <ArrowRight size={15} aria-hidden="true" />

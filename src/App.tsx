@@ -21,9 +21,11 @@ import BrowserShell from './components/browser/BrowserShell';
 import type { InspectorTab } from './components/inspector/InspectorPanel';
 import InspectorPanel from './components/inspector/InspectorPanel';
 import LandingPage from './components/landing/LandingPage';
+import ThemeSwitcher from './components/ThemeSwitcher';
 import type { PresetId } from './content/landing';
 import { buildPresetState } from './content/landing';
 import { useAppRoute } from './lib/useAppRoute';
+import { useTheme } from './lib/useTheme';
 
 /**
  * Restores the previous session from localStorage. Missing state, malformed
@@ -48,6 +50,7 @@ function hydrate(): BrowserEngineState {
 
 export default function App() {
   const { route, navigate } = useAppRoute();
+  const { theme, setTheme } = useTheme();
   const [state, setState] = useState<BrowserEngineState>(hydrate);
   const [snapshots, setSnapshots] = useState<Record<number, BrowserEngineState>>(() => ({
     [state.seqCounter]: state,
@@ -136,6 +139,8 @@ export default function App() {
   if (route === 'landing') {
     return (
       <LandingPage
+        theme={theme}
+        onChangeTheme={setTheme}
         onLaunchEngine={handleLaunchEngine}
         onLaunchPreset={handleLaunchPreset}
       />
@@ -146,7 +151,11 @@ export default function App() {
     <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink-1">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(70%_50%_at_50%_-10%,rgba(154,140,255,0.06),transparent_70%)]"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            'radial-gradient(70% 50% at 50% -10%, color-mix(in srgb, var(--color-filament) 7%, transparent), transparent 70%)',
+        }}
       />
       <main className="relative mx-auto flex w-full max-w-[1640px] flex-col gap-4 px-4 py-5 lg:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -177,6 +186,7 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ThemeSwitcher theme={theme} onChangeTheme={setTheme} />
             <span
               title={violationDetail || 'All six invariants pass'}
               className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-semibold tabular-nums ${
