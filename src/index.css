@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: #06080c;
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bhtce-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.bhtce-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.bhtce-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+.bhtce-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes bhtce-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bhtce-fade {
+  animation: bhtce-fade 160ms ease-out;
+}
+
+/* @sinm/react-chrome-tabs theme overrides to match the inspector shell. */
+.chrome-tabs {
+  font-family: inherit;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chrome-tabs .chrome-tab,
+.chrome-tabs .chrome-tab * {
+  font-family: inherit;
+}
+
+.chrome-tabs .chrome-tab .chrome-tab-title {
+  font-size: 11px;
+}
