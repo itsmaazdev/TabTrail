@@ -1,6 +1,7 @@
 import { CheckCircle2, FlaskConical, ShieldCheck, Wrench, XCircle } from 'lucide-react';
 import type { InvariantResult } from '../../types/engine';
 import type { FaultType } from '../../engine/contract';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 
 interface ConsistencyPanelProps {
   invariants: InvariantResult[];
@@ -22,8 +23,11 @@ export default function ConsistencyPanel({
   const failed = invariants.filter((item) => !item.passed);
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+    <section
+      onMouseMove={handlePointerGlow}
+      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
         <div className="flex items-center gap-2">
           <ShieldCheck
             size={15}

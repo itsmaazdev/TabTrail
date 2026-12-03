@@ -3,6 +3,7 @@ import { Activity, CheckCircle2, Clock, Eye, ShieldAlert, XCircle } from 'lucide
 import type { ActionRecord } from '../../types/engine';
 import type { BrowserEngineState } from '../../engine';
 import { INVARIANT_LABELS, INVARIANT_ORDER, tabLabel } from '../../engine';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 import { ACTION_TONES, STATUS_TONES, formatClock } from './meta';
 
 interface ActionLogPanelProps {
@@ -109,8 +110,11 @@ export default function ActionLogPanel({
   );
 
   return (
-    <section className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+    <section
+      onMouseMove={handlePointerGlow}
+      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
         <div className="flex items-center gap-2">
           <Activity size={15} className="text-filament" aria-hidden="true" />
           <div>
