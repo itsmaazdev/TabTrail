@@ -15,7 +15,7 @@ describe('LandingPage', () => {
 
     render(
       <LandingPage
-        theme="filament"
+        theme="precision"
         onChangeTheme={onChangeTheme}
         onLaunchEngine={onLaunchEngine}
         onLaunchPreset={onLaunchPreset}
@@ -25,8 +25,8 @@ describe('LandingPage', () => {
     expect(screen.getAllByRole('button', { name: /Launch Engine/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: /Run Guided Demo/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Daylight/i }));
-    expect(onChangeTheme).toHaveBeenCalledWith('daylight');
+    fireEvent.click(screen.getByRole('button', { name: /Swiss Lab/i }));
+    expect(onChangeTheme).toHaveBeenCalledWith('swiss');
 
     for (const feature of BENTO_FEATURES) {
       expect(screen.getByText(feature.title)).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('LandingPage', () => {
   it('updates the interactive Hero Preview on Visit, Back, and Cycle MRU', () => {
     render(
       <LandingPage
-        theme="filament"
+        theme="precision"
         onChangeTheme={vi.fn()}
         onLaunchEngine={vi.fn()}
         onLaunchPreset={vi.fn()}
