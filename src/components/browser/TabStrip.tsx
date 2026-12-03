@@ -74,7 +74,7 @@ export default function TabStrip({
   }, [mruOrder]);
 
   return (
-    <div className="border-b border-line bg-well">
+    <div className="select-none border-b border-line bg-well">
       {/* Window-Scope Top Bar: Open Tabs + New Tab + Linear/MRU Cycle Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-2">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
