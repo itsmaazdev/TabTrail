@@ -79,13 +79,13 @@ export default function NavigationBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-1 px-3 py-2.5">
-      <div className="flex items-center gap-1" role="group" aria-label="Page navigation">
+      <div className="flex select-none items-center gap-1" role="group" aria-label="Page navigation">
         <button
           type="button"
           onClick={onBack}
           title={canGoBack ? 'Back' : 'Back — already at start of history'}
           aria-label="Back"
-          className={`${ROUND_BUTTON} ${canGoBack ? '' : 'text-ink-4 hover:text-ink-3'}`}
+          className={`${ROUND_BUTTON} ${canGoBack ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
         >
           <ArrowLeft size={14} aria-hidden="true" />
         </button>
@@ -94,7 +94,7 @@ export default function NavigationBar({
           onClick={onForward}
           title={canGoForward ? 'Forward' : 'Forward — no forward history available'}
           aria-label="Forward"
-          className={`${ROUND_BUTTON} ${canGoForward ? '' : 'text-ink-4 hover:text-ink-3'}`}
+          className={`${ROUND_BUTTON} ${canGoForward ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
         >
           <ArrowRight size={14} aria-hidden="true" />
         </button>
