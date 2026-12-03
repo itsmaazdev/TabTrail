@@ -11,11 +11,22 @@ describe('LandingPage', () => {
   it('renders hero CTAs, 3 bento cards, and 3 preset scenarios', () => {
     const onLaunchEngine = vi.fn();
     const onLaunchPreset = vi.fn();
+    const onChangeTheme = vi.fn();
 
-    render(<LandingPage onLaunchEngine={onLaunchEngine} onLaunchPreset={onLaunchPreset} />);
+    render(
+      <LandingPage
+        theme="filament"
+        onChangeTheme={onChangeTheme}
+        onLaunchEngine={onLaunchEngine}
+        onLaunchPreset={onLaunchPreset}
+      />,
+    );
 
     expect(screen.getAllByRole('button', { name: /Launch Engine/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: /Run Guided Demo/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Daylight/i }));
+    expect(onChangeTheme).toHaveBeenCalledWith('daylight');
 
     for (const feature of BENTO_FEATURES) {
       expect(screen.getByText(feature.title)).toBeInTheDocument();
@@ -33,7 +44,14 @@ describe('LandingPage', () => {
   });
 
   it('updates the interactive Hero Preview on Visit, Back, and Cycle MRU', () => {
-    render(<LandingPage onLaunchEngine={vi.fn()} onLaunchPreset={vi.fn()} />);
+    render(
+      <LandingPage
+        theme="filament"
+        onChangeTheme={vi.fn()}
+        onLaunchEngine={vi.fn()}
+        onLaunchPreset={vi.fn()}
+      />,
+    );
 
     // Initially seeded at 4 nodes in Tab 1 (about:newtab -> google -> youtube -> github)
     expect(screen.getByText('4 nodes')).toBeInTheDocument();
