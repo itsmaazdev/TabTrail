@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Activity, CheckCircle2, Clock, Eye, ShieldAlert, XCircle } from 'lucide-react';
 import type { ActionRecord } from '../../types/engine';
 import type { BrowserEngineState } from '../../engine';
@@ -99,6 +100,22 @@ export default function ActionLogPanel({
   onPreviewSeq,
 }: ActionLogPanelProps) {
   const [selectedSeq, setSelectedSeq] = useState<number | null>(null);
+  const seenSeqsRef = useRef<Set<number>>(new Set(records.map((r) => r.seq)));
+  const [freshSeqs, setFreshSeqs] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    const newlyAdded: number[] = [];
+    for (const r of records) {
+      if (!seenSeqsRef.current.has(r.seq)) {
+        seenSeqsRef.current.add(r.seq);
+        newlyAdded.push(r.seq);
+      }
+    }
+    if (newlyAdded.length > 0) {
+      setFreshSeqs(new Set(newlyAdded));
+    }
+  }, [records]);
+
   const visible = [...records].slice(-150).reverse();
   const activeRecord =
     records.find((r) => r.seq === selectedSeq) ?? records[records.length - 1] ?? null;
@@ -142,15 +159,37 @@ export default function ActionLogPanel({
             {visible.map((record) => {
               const isSelected = activeRecord?.seq === record.seq;
               const allPassed = record.invariantSummary.failed === 0;
+              const isFresh = freshSeqs.has(record.seq);
+              const flashClass =
+                record.status === 'ERROR'
+                  ? 'bg-fail/20'
+                  : record.status === 'BLOCKED'
+                    ? 'bg-warn/20'
+                    : 'bg-pass/20';
 
               return (
-                <li key={record.seq}>
+                <motion.li
+                  key={record.seq}
+                  initial={isFresh ? { opacity: 0, y: -8 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative"
+                >
+                  {isFresh && (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 1 }}
+                      animate={{ opacity: 0 }}
+                      transition={{ duration: 0.4, ease: 'easeOut' }}
+                      className={`pointer-events-none absolute inset-0 ${flashClass}`}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() =>
                       setSelectedSeq((prev) => (prev === record.seq ? null : record.seq))
                     }
-                    className={`flex w-full flex-col gap-1.5 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus ${
+                    className={`relative z-10 flex w-full flex-col gap-1.5 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus ${
                       isSelected ? 'bg-filament-quiet/70' : 'hover:bg-surface-2/80'
                     }`}
                   >
@@ -200,7 +239,7 @@ export default function ActionLogPanel({
                       )}
                     </div>
                   </button>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
