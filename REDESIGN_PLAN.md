@@ -131,3 +131,107 @@ Severity: **P0** = blocks comprehension of the core mechanic · **P1** = signifi
 
 ---
 
+## 2. Design system — "Filament"
+
+Identity: a dark instrument panel with a **violet filament** for structure, a **teal cursor** for the present, and an **amber ghost** for discarded forward history. Green/rose are reserved for invariants only. No slate. No sky-blue. No emerald chrome.
+
+### 2.1 Principles
+
+1. **The chain is the hero.** Every layout decision answers "is the chain and the MRU queue easier to read?"
+2. **One truth, one place.** Each engine fact is rendered exactly once, at its highest-value location.
+3. **Structure is violet, state is teal, deletion is amber.** Colour carries meaning, never decoration.
+4. **Hairlines, not boxes.** Separate with 1px lines and surface steps; reserve shadow for overlays.
+5. **Motion explains causality, never decorates.** If a transition does not clarify what the engine did, delete it.
+6. **Data type is never below 12px, and never below 4.5:1.**
+
+### 2.2 Colour tokens
+
+Declared once in `src/index.css` under Tailwind v4 `@theme`, consumed as utilities (`bg-surface-1`, `text-ink-2`, `border-line`).
+
+| Token | Hex / value | Role |
+| --- | --- | --- |
+| `--color-canvas` | `#06060A` | App background (violet-black, not slate). |
+| `--color-well` | `#040407` | Recessed areas: chain canvas, log body. |
+| `--color-surface-1` | `#0B0B12` | Panels. |
+| `--color-surface-2` | `#111119` | Cards, node chips, MRU rows. |
+| `--color-surface-3` | `#181822` | Active row, popover, hovered card. |
+| `--color-line` | `#22222E` | Hairline dividers, 1px. |
+| `--color-line-strong` | `#35354C` | Focused field, selected card edge. |
+| `--color-ink-1` | `#F5F5FA` | Primary text. |
+| `--color-ink-2` | `#B9B9CC` | Secondary text (≥ 7:1 on canvas). |
+| `--color-ink-3` | `#8C8CA1` | Labels, timestamps (≥ 4.5:1; **never** for 12px+ informational text below this). |
+| `--color-ink-4` | `#5E5E74` | Decorative only: disabled glyphs, hairline captions. Never sole carrier of meaning. |
+| `--color-filament` | `#9A8CFF` | Identity, structure, links, `prev`/`next` edges, active tab rail. |
+| `--color-filament-deep` | `#7C6BFF` | Pressed filament, selected control. |
+| `--color-filament-quiet` | `rgba(154,140,255,0.12)` | Tinted fills, 1px edge glow, selection wash. |
+| `--color-cursor` | `#58E3CB` | Current node, current cursor, "now" indicator. |
+| `--color-cursor-quiet` | `rgba(88,227,203,0.14)` | Current node fill. |
+| `--color-ghost` | `#E9B45F` | Forward / truncated history. Dashed edges. |
+| `--color-ghost-quiet` | `rgba(233,180,95,0.10)` | Ghost node fill, "−n fwd" chip. |
+| `--color-pass` | `#45D99B` | Invariant passed, OK status. |
+| `--color-fail` | `#FF6B81` | Invariant failed, ERROR status, violations. |
+| `--color-warn` | `#FFC76B` | BLOCKED status, N/A invariant, caution. |
+| `--color-focus` | `#9A8CFF` | Focus ring, 2px, offset 2px. |
+
+**Contrast rules.** `ink-1` on `surface-1` ≥ 12:1; `ink-2` ≥ 7:1; `ink-3` ≥ 4.5:1. Verify each pair with a contrast checker during Pass 1 and record the measured values in the PR description. Status must never rely on colour alone: pair with icon + text (`✓ 6/6`, `✕ 5/6`, `◦ N/A`).
+
+**Banned after Pass 1:** `slate-*`, `sky-*`, `emerald-*`, `rose-*`, `indigo-*`, `violet-*`, `lime-*`, `teal-*` utility classes as product surfaces or text. Use tokens. Map `pass`/`fail`/`warn` only via tokens.
+
+### 2.3 Surfaces and elevation
+
+| Level | Recipe | Use |
+| --- | --- | --- |
+| **e0 canvas** | `--color-canvas` | Page background. |
+| **e1 panel** | `bg-surface-1` + `1px` `line` border + inset top highlight `inset 0 1px 0 rgba(255,255,255,0.04)` | Main panels, rails, inspector. |
+| **e2 card** | `bg-surface-2` + `line` border + `0 8px 24px -16px rgba(0,0,0,0.9)` | Chain nodes, MRU rows, invariant rows. |
+| **e3 overlay** | `bg-surface-3` + `line-strong` border + `0 20px 48px -24px rgba(0,0,0,0.95)` | Popovers, tooltips, command palette (Pass 3). |
+| **e4 modal** | `bg-surface-3` + scrim `rgba(4,4,7,0.72)` | Only if a modal is introduced (none planned). |
+
+No large blurry "glow" shadows, no gradients on cards. Ambient gradients are allowed **once per view**, at ≤ 6% opacity, violet only, and never behind text.
+
+### 2.4 Typography
+
+- **Stack (no dependency):** `Inter, "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` for UI; `ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace` for ids, URLs, timestamps, sequences.
+- **Weights:** 400, 500, 600 only. Never 700+ for headings; never 300.
+- **Numerals:** `font-variant-numeric: tabular-nums` on every list, counter and log column.
+
+| Token | Size / line-height / tracking | Use |
+| --- | --- | --- |
+| `display` | `clamp(2.5rem, 5.2vw, 4rem)` / `1.02` / `-0.035em`, 600 | Landing hero. |
+| `h1` | `2rem` / `1.1` / `-0.02em`, 600 | Page title, landing section heads. |
+| `h2` | `1.375rem` / `1.25` / `-0.015em`, 600 | Panel titles, workspace zone headings. |
+| `h3` | `1.0625rem` / `1.35` / `-0.01em`, 500 | Card titles, MRU row label. |
+| `body` | `0.9375rem` (15px) / `1.65` / `0` | Landing paragraphs, inspector prose. |
+| `ui` | `0.8125rem` (13px) / `1.45` / `0` | Controls, table cells, node metadata. |
+| `micro` | `0.6875rem` (11px) / `1.35` / `0.08em` uppercase, 500 | Section eyebrows, column headers. |
+| `mono` | `0.75rem` (12px) / `1.5` / `0`, tabular | `node_7`, `seq 42`, timestamps, URLs. |
+
+**Rules.** No data-bearing text below 12px. Drop the current 9px/10px scale entirely; micro at 11px is reserved for non-informational labels and always paired with a 12px value. Line length 62–72ch for prose. Sentence case everywhere; no all-caps sentences.
+
+### 2.5 Spacing, grid, radius
+
+- **Base unit 4px.** Scale: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 120`.
+- **Gutters:** 16px at `<768`, 24px at `≥1024`, 32px at `≥1440`.
+- **Landing container:** `max-w-[1200px]`; sections `padding-block: 96px` (desktop), 64px (mobile).
+- **Workspace:** full-bleed, `max-w-[1680px]`, three zones (see §4). Sidebar 296px, MRU rail 320px, canvas fluid, timeline 132px.
+- **Radius:** `sm 6px` (chips, buttons), `md 10px` (fields, cards), `lg 14px` (panels), `full 999px` (pills, dots). No uniform 16px rounding on everything.
+- **Hairline:** exactly 1px; never 2px except focus rings.
+
+### 2.6 Motion
+
+| Token | Duration | Easing | Applied to |
+| --- | --- | --- | --- |
+| `instant` | 90ms | `cubic-bezier(0.3, 0, 0.2, 1)` | Hover, press, focus ring. |
+| `fast` | 140ms | `cubic-bezier(0.3, 0, 0.2, 1)` | Chip/status change, field border. |
+| `base` | 220ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Panel open, selection, inspector swap. |
+| `causal` | 320ms | `cubic-bezier(0.22, 1, 0.36, 1)` | Node append, MRU promotion (FLIP), truncation collapse. |
+
+**Rules.**
+
+- Motion exists only to explain an engine transition: a node appears at the tail (`causal`, 8px slide + fade); forward nodes collapse and leave (`causal` 220ms collapse, 100ms fade, staggered 30ms from the tail backwards); MRU rows reorder with FLIP at `causal`.
+- No looping/ambient animation, no parallax, no auto-playing hero animation, no hover-scale on cards, no spring with overshoot > 4%.
+- Never animate more than two properties at once, and never animate layout-affecting properties outside the `causal` token.
+- `prefers-reduced-motion: reduce` disables transforms and durations (`0.01ms`) and keeps opacity ≤ 140ms; never rely on motion to convey a result — the text always states it too.
+
+---
+
