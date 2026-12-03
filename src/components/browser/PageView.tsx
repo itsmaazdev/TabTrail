@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +21,7 @@ import { formatClock } from '../inspector/meta';
 interface PageViewProps {
   tab: Tab | undefined;
   prunedNodes?: HistoryNode[];
+  prunedSeq?: number;
   onDismissPruned?: () => void;
   onJumpSteps?: (delta: number) => void;
   onQuickVisit?: (url: string) => void;
@@ -44,6 +46,7 @@ function shortHost(url: string): string {
 export default function PageView({
   tab,
   prunedNodes = [],
+  prunedSeq = 0,
   onDismissPruned,
   onJumpSteps,
   onQuickVisit,
@@ -257,35 +260,60 @@ export default function PageView({
         </div>
 
         {/* Pruned Forward History Notice */}
-        {prunedNodes.length > 0 && (
-          <div className="bhtce-fade flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-ghost/40 bg-ghost-quiet px-3 py-2 text-xs text-ghost">
-            <span className="inline-flex min-w-0 items-center gap-2">
-              <Sparkles size={13} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                Forward history pruned: {prunedNodes.length} stale{' '}
-                {prunedNodes.length === 1 ? 'node' : 'nodes'} removed on branch visit.
+        <AnimatePresence>
+          {prunedNodes.length > 0 && (
+            <motion.div
+              key={`pruned-banner-${prunedSeq}`}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18 }}
+              className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-ghost/45 bg-ghost-quiet px-3 py-2 text-xs text-ghost"
+            >
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <Sparkles size={13} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  Forward history pruned: {prunedNodes.length} stale{' '}
+                  {prunedNodes.length === 1 ? 'node' : 'nodes'} removed on branch visit.
+                </span>
               </span>
-            </span>
-            {onDismissPruned && (
-              <button
-                type="button"
-                onClick={onDismissPruned}
-                aria-label="Dismiss pruned nodes notice"
-                className="shrink-0 rounded p-0.5 text-ghost/80 transition-colors hover:bg-ghost/15 hover:text-ghost"
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        )}
+              {onDismissPruned && (
+                <button
+                  type="button"
+                  onClick={onDismissPruned}
+                  aria-label="Dismiss pruned nodes notice"
+                  className="shrink-0 rounded p-0.5 text-ghost/80 transition-colors hover:bg-ghost/15 hover:text-ghost"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Interactive Node-and-Edge Doubly-Linked List Canvas */}
         <div className="dll-canvas-bg rounded-[var(--radius-lg)] border border-line bg-well p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-              <GitBranch size={12} className="text-filament" aria-hidden="true" />
-              Doubly-Linked List Canvas · Click any node to jump cursor
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
+                <GitBranch size={12} className="text-filament" aria-hidden="true" />
+                Doubly-Linked List Canvas · Click any node to jump cursor
+              </span>
+              <AnimatePresence>
+                {prunedNodes.length > 0 && (
+                  <motion.span
+                    key={`pruned-pill-${prunedSeq}`}
+                    initial={{ opacity: 0, scale: 0.72, y: 4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+                    className="inline-flex items-center rounded-full border border-ghost/50 bg-ghost-quiet px-2 py-0.5 font-mono text-[11px] font-semibold text-ghost tabular-nums"
+                  >
+                    −{prunedNodes.length} pruned
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
             <span className="font-mono text-xs text-ink-3">
               {forwardCount > 0
                 ? `${forwardCount} forward — next VISIT prunes tail`
@@ -293,130 +321,162 @@ export default function PageView({
             </span>
           </div>
 
-          <div
-            role="list"
-            aria-label="Interactive doubly linked history list"
-            className="bhtce-scroll flex items-center gap-1.5 overflow-x-auto pb-2"
-          >
-            {/* HEAD anchor */}
+          <LayoutGroup id={`dll-chain-${tab.id}`}>
             <div
-              title="head.prevId = null"
-              className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+              role="list"
+              aria-label="Interactive doubly linked history list"
+              className="bhtce-scroll flex items-center gap-1.5 overflow-x-auto py-1 pb-2"
             >
-              HEAD
-            </div>
-            <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
-              <ArrowRight size={12} />
-            </div>
-
-            {chain.map((node, nodeIndex) => {
-              const isCurrent = page?.id === node.id;
-              const isForward = currentIndex >= 0 && nodeIndex > currentIndex;
-              const delta = currentIndex >= 0 ? nodeIndex - currentIndex : 0;
-
-              return (
-                <div key={node.id} role="listitem" className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (delta !== 0 && onJumpSteps) onJumpSteps(delta);
-                    }}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    title={
-                      isCurrent
-                        ? `${node.title} (${node.url}) — current node`
-                        : `Jump ${Math.abs(delta)} step(s) ${delta < 0 ? 'back' : 'forward'} to ${node.title}`
-                    }
-                    className={`bhtce-causal-in group flex w-[144px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                      isCurrent
-                        ? 'cursor-default border-cursor bg-cursor-quiet shadow-[0_0_24px_-10px_rgba(88,227,203,0.65)]'
-                        : isForward
-                          ? 'cursor-pointer border-dashed border-ghost/55 bg-ghost-quiet opacity-80 hover:border-ghost hover:opacity-100'
-                          : 'cursor-pointer border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="truncate font-mono text-[11px] text-ink-3 tabular-nums">
-                        #{String(nodeIndex + 1).padStart(2, '0')} · {node.id}
-                      </span>
-                      {isCurrent && (
-                        <span className="shrink-0 rounded bg-cursor/20 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-cursor">
-                          now
-                        </span>
-                      )}
-                      {isForward && (
-                        <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ghost">
-                          fwd
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-1 truncate text-[13px] font-medium text-ink-1">
-                      {node.title}
-                    </p>
-                    <p className="truncate font-mono text-[11px] text-ink-3">
-                      {shortHost(node.url)}
-                    </p>
-
-                    <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-line/80 pt-1 font-mono text-[10px] text-ink-3">
-                      <span className="truncate">←{node.prevId ?? 'null'}</span>
-                      <span className="truncate">{node.nextId ?? 'null'}→</span>
-                    </div>
-                  </button>
-
-                  {nodeIndex < chain.length - 1 && (
-                    <div
-                      aria-hidden="true"
-                      className={`flex shrink-0 flex-col items-center font-mono text-[10px] leading-tight ${
-                        nodeIndex >= currentIndex ? 'text-ghost/75' : 'text-filament'
-                      }`}
-                    >
-                      <span>→</span>
-                      <span>←</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-
-            <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
-              <ArrowRight size={12} />
-            </div>
-            <div
-              title="tail.nextId = null"
-              className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
-            >
-              TAIL
-            </div>
-
-            {/* Ghosted / Faded Pruned Forward Nodes */}
-            {prunedNodes.length > 0 && (
-              <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-dashed border-ghost/40 pl-2">
-                {prunedNodes.map((ghost) => (
-                  <div
-                    key={`pruned-${ghost.id}`}
-                    title={`Pruned forward node: ${ghost.title} (${ghost.url})`}
-                    className="bhtce-fade flex w-[124px] shrink-0 cursor-default select-none flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2 opacity-60"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="truncate font-mono text-[10px] text-ghost/85">
-                        {ghost.id}
-                      </span>
-                      <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-ghost">
-                        PRUNED
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-xs font-medium text-ink-2 line-through">
-                      {ghost.title}
-                    </p>
-                    <p className="truncate font-mono text-[11px] text-ink-3 line-through">
-                      {shortHost(ghost.url)}
-                    </p>
-                  </div>
-                ))}
+              {/* HEAD anchor */}
+              <div
+                title="head.prevId = null"
+                className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+              >
+                HEAD
               </div>
-            )}
-          </div>
+              <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
+                <ArrowRight size={12} />
+              </div>
+
+              <AnimatePresence mode="popLayout" initial={false}>
+                {chain.map((node, nodeIndex) => {
+                  const isCurrent = page?.id === node.id;
+                  const isForward = currentIndex >= 0 && nodeIndex > currentIndex;
+                  const delta = currentIndex >= 0 ? nodeIndex - currentIndex : 0;
+
+                  return (
+                    <motion.div
+                      key={node.id}
+                      layout
+                      role="listitem"
+                      initial={{ opacity: 0, scale: 0.9, x: 18 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      exit={{
+                        opacity: 0,
+                        scale: 0.85,
+                        y: -12,
+                        backgroundColor: 'rgba(251, 113, 133, 0.25)',
+                        borderColor: 'rgba(245, 158, 11, 0.9)',
+                        transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                      }}
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      className="flex shrink-0 items-center gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (delta !== 0 && onJumpSteps) onJumpSteps(delta);
+                        }}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        title={
+                          isCurrent
+                            ? `${node.title} (${node.url}) — current node`
+                            : `Jump ${Math.abs(delta)} step(s) ${delta < 0 ? 'back' : 'forward'} to ${node.title}`
+                        }
+                        className={`group relative flex w-[144px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                          isCurrent
+                            ? 'cursor-default border-transparent bg-cursor-quiet'
+                            : isForward
+                              ? 'cursor-pointer border-dashed border-ghost/55 bg-ghost-quiet opacity-80 hover:border-ghost hover:opacity-100'
+                              : 'cursor-pointer border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
+                        }`}
+                      >
+                        {isCurrent && (
+                          <motion.span
+                            layoutId="current-pointer"
+                            transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-[1px] rounded-[var(--radius-md)] border-2 border-cursor shadow-[0_0_24px_-4px_var(--color-cursor)]"
+                          />
+                        )}
+
+                        <div className="relative z-10 flex items-center justify-between gap-1">
+                          <span className="truncate font-mono text-[11px] text-ink-3 tabular-nums">
+                            #{String(nodeIndex + 1).padStart(2, '0')} · {node.id}
+                          </span>
+                          {isCurrent && (
+                            <span className="shrink-0 rounded bg-cursor/20 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-cursor">
+                              now
+                            </span>
+                          )}
+                          {isForward && (
+                            <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ghost">
+                              fwd
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="relative z-10 mt-1 truncate text-[13px] font-medium text-ink-1">
+                          {node.title}
+                        </p>
+                        <p className="relative z-10 truncate font-mono text-[11px] text-ink-3">
+                          {shortHost(node.url)}
+                        </p>
+
+                        <div className="relative z-10 mt-1.5 flex items-center justify-between gap-1 border-t border-line/80 pt-1 font-mono text-[10px] text-ink-3">
+                          <span className="truncate">←{node.prevId ?? 'null'}</span>
+                          <span className="truncate">{node.nextId ?? 'null'}→</span>
+                        </div>
+                      </button>
+
+                      {nodeIndex < chain.length - 1 && (
+                        <div
+                          aria-hidden="true"
+                          className={`flex shrink-0 flex-col items-center font-mono text-[10px] leading-tight ${
+                            nodeIndex >= currentIndex ? 'text-ghost/75' : 'text-filament'
+                          }`}
+                        >
+                          <span>→</span>
+                          <span>←</span>
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+
+              <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
+                <ArrowRight size={12} />
+              </div>
+              <div
+                title="tail.nextId = null"
+                className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+              >
+                TAIL
+              </div>
+
+              {/* Ghosted / Faded Pruned Forward Nodes */}
+              {prunedNodes.length > 0 && (
+                <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-dashed border-ghost/40 pl-2">
+                  {prunedNodes.map((ghost) => (
+                    <motion.div
+                      key={`pruned-${ghost.id}`}
+                      initial={{ opacity: 0.9, scale: 0.94 }}
+                      animate={{ opacity: 0.6, scale: 1 }}
+                      transition={{ duration: 0.25 }}
+                      title={`Pruned forward node: ${ghost.title} (${ghost.url})`}
+                      className="flex w-[124px] shrink-0 cursor-default select-none flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate font-mono text-[10px] text-ghost/85">
+                          {ghost.id}
+                        </span>
+                        <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-ghost">
+                          PRUNED
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate text-xs font-medium text-ink-2 line-through">
+                        {ghost.title}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-ink-3 line-through">
+                        {shortHost(ghost.url)}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </LayoutGroup>
 
           {/* Active Node Pointer Metadata Strip */}
           {page && (
