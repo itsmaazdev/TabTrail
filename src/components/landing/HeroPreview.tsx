@@ -192,7 +192,7 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
       {/* Dual diagram: DLL Chain + Live MRU Stack */}
       <div className="grid grid-cols-1 divide-y divide-line lg:grid-cols-[minmax(0,1fr)_272px] lg:divide-x lg:divide-y-0">
         {/* Doubly-Linked History Chain */}
-        <div className="dll-canvas-bg min-w-0 bg-well p-5">
+        <div className="min-w-0 bg-well p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
