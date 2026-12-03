@@ -78,7 +78,7 @@ export default function PageView({
   };
 
   return (
-    <div className="relative bg-surface-1 px-4 py-4">
+    <div className="relative bg-surface-1 p-5">
       <div className="relative flex flex-col gap-4">
         {/* Active Page Summary Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -280,7 +280,7 @@ export default function PageView({
         )}
 
         {/* Interactive Node-and-Edge Doubly-Linked List Canvas */}
-        <div className="rounded-[var(--radius-lg)] border border-line bg-well p-3.5">
+        <div className="dll-canvas-bg rounded-[var(--radius-lg)] border border-line bg-well p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
               <GitBranch size={12} className="text-filament" aria-hidden="true" />
