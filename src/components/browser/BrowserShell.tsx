@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { HistoryNode } from '../../types/engine';
 import type { BrowserEngineState, CycleMode, EngineAction } from '../../engine';
 import { NEW_TAB_URL, readHistoryChain } from '../../engine';
+import type { ThemeId } from '../../lib/useTheme';
 import TabStrip from './TabStrip';
 import NavigationBar from './NavigationBar';
 import PageView from './PageView';
@@ -14,6 +15,7 @@ interface BrowserShellProps {
   cycleMode?: CycleMode;
   onChangeCycleMode?: (mode: CycleMode) => void;
   isPreview?: boolean;
+  theme?: ThemeId;
 }
 
 interface PrunedTrail {
@@ -29,6 +31,7 @@ export default function BrowserShell({
   cycleMode: controlledMode,
   onChangeCycleMode,
   isPreview = false,
+  theme = 'precision',
 }: BrowserShellProps) {
   const [localCycleMode, setLocalCycleMode] = useState<CycleMode>('LINEAR');
   const cycleMode = controlledMode ?? localCycleMode;
@@ -84,7 +87,23 @@ export default function BrowserShell({
   }
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <section
+      className={`theme-panel min-w-0 overflow-hidden border border-line bg-surface-1 ${
+        theme === 'bento' ? 'rounded-2xl' : 'rounded-[var(--radius-lg)]'
+      }`}
+    >
+      {theme === 'bento' && (
+        <div className="flex items-center justify-between border-b border-line bg-well px-4 py-2.5">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
+          </div>
+          <span className="font-mono text-xs text-ink-3">TabTrail — Browser Engine</span>
+          <span className="w-12" aria-hidden="true" />
+        </div>
+      )}
+
       {/* Window Scope: Tabs, New Tab, Linear/MRU switcher, Cycle controls, Animated MRU Stack */}
       <TabStrip
         tabs={state.tabs}
