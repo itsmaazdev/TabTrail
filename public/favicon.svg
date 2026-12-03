@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B12" stroke="#303046" stroke-width="2.5" />
+  <!-- Browser tab strip motif -->
+  <rect x="10" y="12" width="12" height="5" rx="2.5" fill="#2A2A3D" />
+  <rect x="25" y="12" width="14" height="5" rx="2.5" fill="#9A8CFF" />
+  <rect x="42" y="12" width="12" height="5" rx="2.5" fill="#2A2A3D" />
+  <line x1="10" y1="22" x2="54" y2="22" stroke="#22222E" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Doubly-linked history trail -->
+  <line x1="13.5" y1="41" x2="32" y2="41" stroke="#9A8CFF" stroke-width="4" stroke-linecap="round" />
+  <line x1="36" y1="41" x2="50.5" y2="41" stroke="#E9B45F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3.5 3.5" />
+
+  <!-- Past node (violet) -->
+  <circle cx="13.5" cy="41" r="5" fill="#0B0B12" stroke="#9A8CFF" stroke-width="3.2" />
+
+  <!-- Forward ghost node (amber) -->
+  <circle cx="50.5" cy="41" r="4.8" fill="#0B0B12" stroke="#E9B45F" stroke-width="3" />
+
+  <!-- Active cursor node (teal) -->
+  <circle cx="32" cy="41" r="9.5" fill="#18363A" />
+  <circle cx="32" cy="41" r="6.5" fill="#58E3CB" />
+  <circle cx="32" cy="41" r="2.2" fill="#0B0B12" />
+</svg>
