@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { HistoryNode } from '../../types/engine';
-import type { BrowserEngineState, CycleMode, EngineAction } from '../../engine';
+import type { BrowserEngineState, CycleDirection, CycleMode, EngineAction } from '../../engine';
 import { NEW_TAB_URL, readHistoryChain } from '../../engine';
 import type { ThemeId } from '../../lib/useTheme';
 import TabStrip from './TabStrip';
 import NavigationBar from './NavigationBar';
 import PageView from './PageView';
+import TabCycleHud from './TabCycleHud';
 
 interface BrowserShellProps {
   state: BrowserEngineState;
@@ -24,6 +25,12 @@ interface PrunedTrail {
   nodes: HistoryNode[];
 }
 
+interface CycleHudState {
+  visible: boolean;
+  mode: CycleMode;
+  direction: CycleDirection;
+}
+
 export default function BrowserShell({
   state,
   onDispatch,
@@ -39,6 +46,68 @@ export default function BrowserShell({
 
   const prevStateRef = useRef<BrowserEngineState>(state);
   const [prunedTrail, setPrunedTrail] = useState<PrunedTrail | null>(null);
+  const [hud, setHud] = useState<CycleHudState>({
+    visible: false,
+    mode: cycleMode,
+    direction: 'NEXT',
+  });
+  const hudTimerRef = useRef<number | null>(null);
+
+  const triggerCycle = useCallback(
+    (direction: CycleDirection, mode: CycleMode) => {
+      onDispatch({ type: 'CYCLE_TAB', direction, mode });
+      setHud({ visible: true, mode, direction });
+      if (hudTimerRef.current !== null) {
+        window.clearTimeout(hudTimerRef.current);
+      }
+      hudTimerRef.current = window.setTimeout(() => {
+        setHud((prev) => ({ ...prev, visible: false }));
+      }, 1200);
+    },
+    [onDispatch],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (hudTimerRef.current !== null) {
+        window.clearTimeout(hudTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onDispatch({ type: 'BACK' });
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        onDispatch({ type: 'FORWARD' });
+      } else if (event.key.toLowerCase() === 't') {
+        event.preventDefault();
+        onDispatch({ type: 'OPEN_TAB' });
+      } else if (event.key.toLowerCase() === 'w') {
+        event.preventDefault();
+        onDispatch({ type: 'CLOSE_TAB', tabId: state.activeTabId });
+      } else if (event.key === '[') {
+        event.preventDefault();
+        triggerCycle('PREV', cycleMode);
+      } else if (event.key === ']') {
+        event.preventDefault();
+        triggerCycle('NEXT', cycleMode);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cycleMode, onDispatch, state.activeTabId, triggerCycle]);
 
   useEffect(() => {
     const prev = prevStateRef.current;
@@ -111,7 +180,7 @@ export default function BrowserShell({
         mruOrder={state.mruOrder}
         cycleMode={cycleMode}
         onChangeCycleMode={setCycleMode}
-        onCycle={(direction, mode) => onDispatch({ type: 'CYCLE_TAB', direction, mode })}
+        onCycle={triggerCycle}
         onSwitchTab={(tabId) => onDispatch({ type: 'SWITCH_TAB', tabId })}
         onCloseTab={(tabId) => onDispatch({ type: 'CLOSE_TAB', tabId })}
         onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
@@ -128,7 +197,7 @@ export default function BrowserShell({
         onBack={() => onDispatch({ type: 'BACK' })}
         onForward={() => onDispatch({ type: 'FORWARD' })}
         onReload={() => onDispatch({ type: 'VISIT', url: currentUrl })}
-        onCycle={(direction, mode) => onDispatch({ type: 'CYCLE_TAB', direction, mode })}
+        onCycle={triggerCycle}
         onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
       />
 
@@ -149,10 +218,11 @@ export default function BrowserShell({
         </div>
       )}
 
-      {/* Interactive Node-and-Edge Doubly-Linked List Canvas */}
+      {/* Interactive Page Viewport + Node-and-Edge Doubly-Linked List Canvas */}
       <PageView
         tab={activeTab}
         prunedNodes={activePrunedNodes}
+        prunedSeq={prunedTrail?.seq ?? 0}
         onDismissPruned={() => setPrunedTrail(null)}
         onJumpSteps={handleJumpSteps}
         onQuickVisit={(url) => onDispatch({ type: 'VISIT', url })}
@@ -183,6 +253,16 @@ export default function BrowserShell({
             : '6/6 checks'}
         </span>
       </div>
+
+      {/* Floating Tab-Cycle HUD (Alt+[ / Alt+] or Cycle buttons) */}
+      <TabCycleHud
+        visible={hud.visible}
+        tabs={state.tabs}
+        mruOrder={state.mruOrder}
+        activeTabId={state.activeTabId}
+        mode={hud.mode}
+        direction={hud.direction}
+      />
     </section>
   );
 }
