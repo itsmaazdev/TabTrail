@@ -510,3 +510,218 @@ Focus rules: never steal focus after a dispatch; announce the resulting record i
 
 ---
 
+## 5. Three implementation prompts (sequential, copy-paste)
+
+Each prompt is self-contained: paste it into a fresh session in this repository. They are ordered, and each assumes the previous pass is merged and green.
+
+### 5.1 Shared guardrails — included verbatim in all three prompts
+
+```text
+NON-NEGOTIABLE GUARDRAILS (applies to this pass)
+1. Do not modify src/engine/**, src/types/engine.ts, or any existing *.test.ts file.
+2. The engine remains the only source of truth: dispatchEngineAction for state,
+   runConsistencyChecks for invariants, readHistoryChain for chain order,
+   loadBrowserState/saveBrowserState for persistence. Components only render.
+3. No new runtime dependencies. No version bumps. Do not regenerate the lockfile.
+4. Tailwind v4 only, via utilities and the tokens declared in src/index.css.
+   No CSS-in-JS, no component library, no inline styles except computed values.
+5. Keep src/components/browser/NavigationBar.tsx at its current path with its
+   current props and every existing aria-label and title string intact.
+6. After the work: npx tsc --noEmit must exit 0 and npx vitest run must report
+   86/86 passing (more only if this pass adds tests). Paste the real output.
+7. Do not reformat, rename or delete unrelated files. Keep the diff focused.
+8. If a requirement conflicts with an engine behaviour, stop and report it rather
+   than changing the engine or faking the behaviour in the UI.
+```
+
+### 5.2 Prompt 1 — Design tokens + Landing Page
+
+```text
+You are working in the TabTrail repository (Browser History & Tab Cycle Engine):
+React 19 + Vite 8 + TypeScript 7 + Tailwind CSS v4, Vitest 5, 86 passing tests.
+Read REDESIGN_PLAN.md sections 0, 2 and 3 before starting. Implement DESIGN TOKENS
+and the LANDING PAGE only. Do not touch the workspace/engine UI yet.
+
+[NON-NEGOTIABLE GUARDRAILS — paste the block from section 5.1 verbatim]
+
+GOAL
+1. Add the design system tokens and primitives from section 2 into src/index.css
+   using Tailwind v4 @theme: the Filament palette (canvas, well, surface-1..3,
+   line, line-strong, ink-1..4, filament, filament-deep, filament-quiet, cursor,
+   cursor-quiet, ghost, ghost-quiet, pass, fail, warn, focus), type scale,
+   radius scale, and motion durations/easings as CSS variables. Remove the
+   current #06080c / #0e1117 / slate utility usage from landing surfaces.
+   Keep the existing .bhtce-scroll utility working; add reduced-motion handling.
+2. Add hash routing in src/lib/useHashRoute.ts (about 25 lines, no dependency):
+   "#/" is the landing page, "#/engine" is the current App workspace. Default to
+   landing on first load. The URL hash must be the only routing state.
+3. Create src/content/landing.ts holding every landing string from section 3.3,
+   typed and named (navLinks, hero, stats, sections, table rows, footer).
+4. Create src/pages/LandingPage.tsx plus small presentational components under
+   src/components/marketing/ (Hero, ChainPreview, ProofStrip, SectionHeading,
+   CycleTable, FaultLabTeaser, FinalCta, SiteFooter). The chain preview is a
+   static, aria-hidden illustration with a real text description beneath it.
+   It must never dispatch engine actions or read localStorage.
+5. Wire src/App.tsx so "#/" renders LandingPage and "#/engine" renders the
+   existing workspace. Both "Open the engine" CTAs navigate to "#/engine".
+   The workspace keeps working exactly as today.
+6. Update index.html title/description/theme-color per section 3.4.
+
+CONSTRAINTS
+- No fonts packages, no animation libraries, no icon libraries beyond lucide-react.
+- Landing copy comes from src/content/landing.ts only; no hardcoded strings in JSX.
+- No marketing buzzwords: no "seamless", "revolutionary", "empower", "unleash".
+- Sentence case; no exclamation marks; numbers as numerals (6/6, 86, seq 1…n).
+- Landing must be usable at 360px width and at 200% zoom.
+- Every text pair in the landing must meet 4.5:1 against its background; list the
+  measured pairs in your final report.
+
+ACCEPTANCE
+- "#/" renders the landing page matching the section 3 wireframe and copy deck;
+  "#/engine" renders today's workspace unchanged.
+- npx tsc --noEmit exits 0; npx vitest run reports 86/86 passing.
+- npm run build succeeds.
+- Report: files added/changed, measured contrast pairs, and confirmation that the
+  engine files are untouched (git status / git diff --stat).
+```
+
+### 5.3 Prompt 2 — Workspace: chain spine, MRU queue, timeline, invariants
+
+```text
+You are continuing the TabTrail BHTCE redesign in this repository. Pass 1 (tokens
++ landing page) is merged and green: npx tsc --noEmit exits 0, npx vitest run
+reports 86/86. Read REDESIGN_PLAN.md sections 0, 1, 2 and 4 before starting.
+This pass rebuilds the workspace only.
+
+[NON-NEGOTIABLE GUARDRAILS — paste the block from section 5.1 verbatim]
+
+GOAL — replace the two-column browser-costume layout with the engine instrument
+described in section 4:
+1. New src/components/workspace/WorkspaceShell.tsx composing four zones:
+   TabRail, Canvas (toolbar + ChainSpine + NodeInspector), MruRail (MruQueue +
+   InvariantList), ActionTimeline. Follow section 4.1–4.5 exactly: 296px rail,
+   320px MRU rail, 132px timeline, hairline separators, Filament tokens.
+2. ChainSpine.tsx renders readHistoryChain(activeTab.history) from '../../engine'
+   (not legacy historyChain). Current node: cursor border + caret + "now";
+   forward nodes: dashed ghost + "fwd"; head/tail anchors with the pointer
+   null-ness explainable on hover; click selects a node into NodeInspector
+   (read-only, never dispatches VISIT). Collapse-then-append motion on
+   truncation per section 2.6.
+3. MruQueue.tsx renders state.mruOrder with "#1" at top, "now" chip on the active
+   row, and the "switch → move to #1" promotion hint from section 4.4. FLIP
+   reorder on activation. Move the LINEAR/MRU choice out of NavigationBar's local
+   state into App state and locate the control above the MRU rail.
+4. InvariantList.tsx renders exactly six rows using INVARIANT_LABELS and
+   state.lastReport: ✓/✕/◦ plus text, per-row detail, durationMs, and the source
+   line "Checked after seq N (ACTION_TYPE)". N/A must state its reason.
+5. ActionTimeline.tsx replaces ActionLogPanel: sequenced ticks (oldest left),
+   status via icon + text, selection detail line with seq, action, tab, status,
+   message and n/6. No 150-row table. No historical-state reconstruction.
+6. NodeInspector.tsx shows the selected node: id, title, url, visitedAt, prevId,
+   nextId, and whether it is head/tail/current.
+7. Compute the consistency report ONCE in App via runConsistencyChecks and pass it
+   down. Remove the duplicate computation in InspectorPanel. Delete the header
+   pill, the shell error banner and the shell footer; the top bar holds one
+   "6/6 ✓" chip and the timeline detail line owns the message.
+8. Remove TabStrip/PageView/StatePanel/ActionLogPanel/InspectorPanel from the
+   render path. Keep BatchConsole as a "Replay" drawer unchanged in behaviour.
+   Keep NavigationBar.tsx path, props and aria labels; restyle only.
+9. Implement the keyboard map from section 4.7 in one listener in WorkspaceShell,
+   with no focus stealing and no double-dispatch.
+
+CONSTRAINTS
+- Every visual surface must use Filament tokens; no slate/sky/emerald/rose
+  utility colours for product surfaces after this pass.
+- No information rendered twice: if a fact already has a home in section 4.6,
+  remove its other rendering.
+- Do not implement Reload as VISIT. If keeping the button, label it honestly as
+  "Revisit this URL" and note that VISIT appends a node; or omit it and report
+  the decision. Never claim it reloads without creating a history node.
+- No new dependencies. No engine changes. No existing test edits.
+
+ACCEPTANCE
+- Section 4.1 layout renders at 1440×900 with the chain spine and MRU queue both
+  visible, and remains readable at 1024 and 768 per section 4.9.
+- Chain, MRU, invariants and timeline all read from the engine, single pass.
+- npx tsc --noEmit exits 0; npx vitest run reports 86/86 passing.
+- npm run build succeeds.
+- Report: the migration map you completed (section 4.8), anything intentionally
+  left for Pass 3, and confirmation that engine files and tests are untouched.
+```
+
+### 5.4 Prompt 3 — Interaction polish, accessibility, QA
+
+```text
+You are finishing the TabTrail BHTCE redesign. Passes 1 and 2 are merged and
+green: npx tsc --noEmit exits 0, npx vitest run reports 86/86 passing. Read
+REDESIGN_PLAN.md sections 0, 2.6, 4.7 and 4.9 before starting. This pass adds
+interaction, motion, accessibility and tests. It does not redesign layout again.
+
+[NON-NEGOTIABLE GUARDRAILS — paste the block from section 5.1 verbatim]
+
+GOAL
+1. Motion: implement the causal transitions from section 2.6 — node append,
+   forward-node collapse before append, MRU FLIP promotion, 140ms status chips.
+   No looping, no parallax, no hover scale. Full prefers-reduced-motion support
+   (transforms off, opacity ≤ 140ms, no reliance on motion for meaning).
+2. Keyboard and focus: complete the section 4.7 map, add visible `?` shortcut
+   sheet (e3 overlay), trap focus inside drawers only, restore focus on close,
+   and never steal focus after dispatch. Add one aria-live="polite" region that
+   announces the resulting record with text, e.g. "Visited Wikipedia — 6/6".
+3. States: empty tab, empty log, blocked action, failed invariant, failed
+   hydration (tell the user the stored session failed validation and a fresh
+   session was started — do not reset silently), and a loading-free cold start.
+   Every state is text-labelled and keyboard reachable.
+4. Fault lab and replay: move fault injection and REPAIR_STATE into a labelled
+   "Lab" drawer that reads as the product's proof, not devtools. Keep the Replay
+   drawer's per-line outcomes and syntax-error rows, with 12px minimum type.
+5. Accessibility and type audit: remove every text size below 12px that carries
+   data; ensure 4.5:1 (normal text) and 3:1 (large) everywhere; head/tail/current/
+   forward states are conveyed by label + shape + colour, never colour alone;
+   200% zoom without clipping; visible focus on every interactive element; the
+   chain and MRU are proper lists with aria-current. List measured pairs.
+6. Tests (new files only): add Component tests for ChainSpine, MruQueue,
+   InvariantList and the keyboard map using fixture BrowserEngineState objects
+   produced by createInitialState + dispatchEngineAction (no hand-written state
+   literals). Cover: current/forward/head/tail rendering, MRU rank order and
+   promotion hint, 6/6 vs 5/6 rows after INJECT_FAULT, blocked action copy,
+   and RESET clearing selection. Do not modify existing tests.
+7. Performance: report computed once, memoized selectors, stable keys, no
+   re-render of the chain when only the log changes. Document the render budget
+   you measured (React Profiler or a note that it was not measured).
+
+CONSTRAINTS
+- No new runtime dependencies. No engine changes. No existing test edits.
+- No visual restyling beyond what these requirements need; keep the Filament
+  tokens and the Pass 2 layout.
+- Never weaken an assertion, skip a test, or silence a type error to pass.
+
+ACCEPTANCE
+- All interactive elements reachable and operable by keyboard only.
+- prefers-reduced-motion honoured in all causal animations.
+- npx tsc --noEmit exits 0; npx vitest run reports 86/86 existing tests plus the
+  new component tests, all passing; npm run build succeeds.
+- Report: new tests and counts, measured contrast pairs, the shortcuts sheet,
+  and any remaining known limitation stated plainly (not as a pass).
+```
+
+---
+
+## 6. Rollout order and verification budget
+
+| Pass | Scope | Green criteria |
+| --- | --- | --- |
+| 1 | Tokens + landing + hash route | `tsc` 0, `vitest` 86/86, `build` ok; only landing/token files added. |
+| 2 | Workspace zones, chain spine, MRU rail, timeline, single report | Same 86/86 + the layout checklist in §4.1; engine untouched. |
+| 3 | Motion, keyboard, states, a11y, component tests | 86/86 + new component tests; all listed a11y checks measured. |
+
+**"Zero regression" means, concretely:** the six invariant labels and IDs are unchanged; every engine message string rendered in the UI still comes from an `ActionRecord`; `NavigationBar.test.tsx` still passes without edits; and each pass reports the literal command output it used.
+
+**Decisions already made (do not re-litigate inside a pass):** no router dependency; no font dependency; no charting/animation library; the chain and MRU are read from the new engine only; the old workspace files are retired in Pass 3 rather than deleted in Pass 2.
+
+**Open questions for the owner**
+
+1. Should TabRail keep the third-party chrome-tabs look at all, or is the mini-chain rail the replacement? (Plan assumes replacement.)
+2. Should `Reload` exist as "Revisit this URL" (honest, appends a node), or be removed until the engine can express `RELOAD`?
+3. Should the landing ship a first-touch "inject a fault" demo, or is the static chain preview enough for Pass 1? (Plan assumes static only.)
+4. Is the 320px MRU rail acceptable at 1024–1439, or should it become a drawer below 1440 to protect the chain's width?
