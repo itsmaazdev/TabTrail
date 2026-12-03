@@ -1,6 +1,20 @@
-import { ArrowLeft, ArrowRight, Clock, GitBranch, Sparkles, X } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  ExternalLink,
+  GitBranch,
+  Globe,
+  Monitor,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import type { HistoryNode, Tab } from '../../types/engine';
 import { readHistoryChain, tabLabel } from '../../engine';
+import { getSimulatedPage } from '../../data/mockPages';
 import { formatClock } from '../inspector/meta';
 
 interface PageViewProps {
@@ -10,6 +24,8 @@ interface PageViewProps {
   onJumpSteps?: (delta: number) => void;
   onQuickVisit?: (url: string) => void;
 }
+
+type ViewportMode = 'simulated' | 'live';
 
 const QUICK_BOOKMARKS = [
   'github.com',
@@ -32,6 +48,9 @@ export default function PageView({
   onJumpSteps,
   onQuickVisit,
 }: PageViewProps) {
+  const [viewportMode, setViewportMode] = useState<ViewportMode>('simulated');
+  const [googleQuery, setGoogleQuery] = useState('');
+
   if (!tab) {
     return (
       <div className="bg-well px-4 py-10 text-center text-xs text-ink-3">
@@ -46,6 +65,17 @@ export default function PageView({
   const backCount = Math.max(currentIndex, 0);
   const forwardCount = currentIndex >= 0 ? chain.length - currentIndex - 1 : 0;
   const initial = (page?.title ?? 'N').slice(0, 1).toUpperCase();
+  const activeUrl = page?.url ?? 'about:newtab';
+  const isHttpUrl = /^https?:\/\//i.test(activeUrl);
+  const simulated = getSimulatedPage(activeUrl, page?.title ?? 'New Tab');
+
+  const handleGoogleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = googleQuery.trim();
+    if (!trimmed || !onQuickVisit) return;
+    onQuickVisit(`https://www.google.com/search?q=${encodeURIComponent(trimmed)}`);
+    setGoogleQuery('');
+  };
 
   return (
     <div className="relative bg-surface-1 px-4 py-4">
@@ -64,7 +94,7 @@ export default function PageView({
                 {page?.title ?? 'New Tab'}
               </h2>
               <p className="max-w-[680px] truncate font-mono text-xs text-ink-3">
-                {page?.url ?? 'about:newtab'}
+                {activeUrl}
               </p>
             </div>
           </div>
@@ -103,6 +133,128 @@ export default function PageView({
             ))}
           </div>
         )}
+
+        {/* Interactive Page Viewport (Simulated Webpage + Live Iframe + Open External) */}
+        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-well">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-3.5 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <Globe size={13} className="shrink-0 text-cursor" aria-hidden="true" />
+              <span className="truncate font-mono text-xs text-ink-2">
+                {simulated.domain}
+              </span>
+              <span className="shrink-0 rounded-full border border-line-strong bg-surface-1 px-2 py-0.5 text-[11px] text-ink-3">
+                {simulated.category}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isHttpUrl && (
+                <>
+                  <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-surface-1 p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setViewportMode('simulated')}
+                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                        viewportMode === 'simulated'
+                          ? 'bg-filament-quiet text-filament'
+                          : 'text-ink-3 hover:text-ink-1'
+                      }`}
+                    >
+                      Simulated
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewportMode('live')}
+                      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
+                        viewportMode === 'live'
+                          ? 'bg-cursor-quiet text-cursor'
+                          : 'text-ink-3 hover:text-ink-1'
+                      }`}
+                    >
+                      <Monitor size={11} aria-hidden="true" />
+                      Live Frame
+                    </button>
+                  </div>
+
+                  <a
+                    href={activeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface-1 px-2.5 py-1 text-[11px] font-medium text-ink-1 transition-colors hover:border-filament hover:text-filament focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    Open site
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+
+          {viewportMode === 'live' && isHttpUrl ? (
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-1 px-3.5 py-2 text-xs text-ink-3">
+                <span>
+                  Embedded frame for <strong className="text-ink-2">{activeUrl}</strong> — sites with{' '}
+                  <code className="font-mono text-ink-2">X-Frame-Options</code> / CSP block embedding; use{' '}
+                  <strong className="text-ink-2">Open site ↗</strong> if blank.
+                </span>
+              </div>
+              <iframe
+                key={activeUrl}
+                src={activeUrl}
+                title={simulated.title}
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                className="h-[280px] w-full border-0 bg-white"
+              />
+            </div>
+          ) : (
+            <div className="p-4">
+              <h3 className="text-sm font-semibold text-ink-1">{simulated.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{simulated.summary}</p>
+
+              {simulated.domain.startsWith('google.com') && onQuickVisit && (
+                <form onSubmit={handleGoogleSearch} className="mt-3 flex max-w-md items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 focus-within:border-filament">
+                    <Search size={13} className="text-ink-3" aria-hidden="true" />
+                    <input
+                      value={googleQuery}
+                      onChange={(e) => setGoogleQuery(e.target.value)}
+                      placeholder="Search Google inside simulator..."
+                      aria-label="Simulated Google search"
+                      className="min-w-0 flex-1 bg-transparent text-xs text-ink-1 outline-none placeholder:text-ink-4"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-[var(--radius-sm)] border border-filament/40 bg-filament-quiet px-3 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:bg-filament/20"
+                  >
+                    Search
+                  </button>
+                </form>
+              )}
+
+              {onQuickVisit && simulated.links.length > 0 && (
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {simulated.links.map((link) => (
+                    <button
+                      key={`${link.label}-${link.url}`}
+                      type="button"
+                      onClick={() => onQuickVisit(link.url)}
+                      className="flex flex-col rounded-[var(--radius-md)] border border-line bg-surface-1 px-3 py-2 text-left transition-colors hover:border-filament/60 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      <span className="truncate text-xs font-medium text-filament">
+                        {link.label} →
+                      </span>
+                      <span className="mt-0.5 truncate text-[11px] text-ink-3">
+                        {link.description}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Pruned Forward History Notice */}
         {prunedNodes.length > 0 && (
