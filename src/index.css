@@ -1,7 +1,49 @@
 @import "tailwindcss";
 
+@theme {
+  /* Filament palette */
+  --color-canvas: #06060A;
+  --color-well: #040407;
+  --color-surface-1: #0B0B12;
+  --color-surface-2: #111119;
+  --color-surface-3: #181822;
+  --color-line: #22222E;
+  --color-line-strong: #35354C;
+
+  --color-ink-1: #F5F5FA;
+  --color-ink-2: #B9B9CC;
+  --color-ink-3: #8C8CA1;
+  --color-ink-4: #5E5E74;
+
+  --color-filament: #9A8CFF;
+  --color-filament-deep: #7C6BFF;
+  --color-filament-quiet: rgba(154, 140, 255, 0.12);
+
+  --color-cursor: #58E3CB;
+  --color-cursor-quiet: rgba(88, 227, 203, 0.14);
+
+  --color-ghost: #E9B45F;
+  --color-ghost-quiet: rgba(233, 180, 95, 0.10);
+
+  --color-pass: #45D99B;
+  --color-fail: #FF6B81;
+  --color-warn: #FFC76B;
+  --color-focus: #9A8CFF;
+
+  /* Radius scale */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
 :root {
   color-scheme: dark;
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-causal: 320ms;
+  --ease-snap: cubic-bezier(0.3, 0, 0.2, 1);
+  --ease-causal: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
@@ -10,17 +52,25 @@ body,
   min-height: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background-color: #06080c;
-  color: #e2e8f0;
+  font-family: Inter, "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink-1);
   -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .bhtce-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #334155 transparent;
+  scrollbar-color: #2c2c3d transparent;
 }
 
 .bhtce-scroll::-webkit-scrollbar {
@@ -29,7 +79,7 @@ body {
 }
 
 .bhtce-scroll::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #2c2c3d;
   border-radius: 9999px;
 }
 
@@ -49,7 +99,40 @@ body {
 }
 
 .bhtce-fade {
-  animation: bhtce-fade 160ms ease-out;
+  animation: bhtce-fade var(--motion-fast) var(--ease-causal);
+}
+
+@keyframes bhtce-causal-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bhtce-causal-in {
+  animation: bhtce-causal-in var(--motion-causal) var(--ease-causal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bhtce-fade,
+  .bhtce-causal-in {
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* @sinm/react-chrome-tabs theme overrides to match the inspector shell. */
