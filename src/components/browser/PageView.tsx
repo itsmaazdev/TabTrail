@@ -144,18 +144,17 @@ export default function PageView({
           <div
             role="list"
             aria-label="Interactive doubly linked history list"
-            className="bhtce-scroll flex items-center gap-2 overflow-x-auto pb-2"
+            className="bhtce-scroll flex items-center gap-1.5 overflow-x-auto pb-2"
           >
             {/* HEAD anchor */}
             <div
               title="head.prevId = null"
-              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1 font-mono text-[11px] text-ink-3"
+              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
             >
               HEAD
             </div>
             <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
-              <span className="h-px w-3 bg-filament/50" />
-              <ArrowRight size={12} className="-ml-1" />
+              <ArrowRight size={12} />
             </div>
 
             {chain.map((node, nodeIndex) => {
@@ -164,7 +163,7 @@ export default function PageView({
               const delta = currentIndex >= 0 ? nodeIndex - currentIndex : 0;
 
               return (
-                <div key={node.id} role="listitem" className="flex shrink-0 items-center gap-2">
+                <div key={node.id} role="listitem" className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -176,7 +175,7 @@ export default function PageView({
                         ? `${node.title} (${node.url}) — current node`
                         : `Jump ${Math.abs(delta)} step(s) ${delta < 0 ? 'back' : 'forward'} to ${node.title}`
                     }
-                    className={`bhtce-causal-in group flex w-[176px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                    className={`bhtce-causal-in group flex w-[144px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                       isCurrent
                         ? 'border-cursor bg-cursor-quiet shadow-[0_0_24px_-10px_rgba(88,227,203,0.65)]'
                         : isForward
@@ -184,44 +183,44 @@ export default function PageView({
                           : 'border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-mono text-[11px] text-ink-3 tabular-nums">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate font-mono text-[11px] text-ink-3 tabular-nums">
                         #{String(nodeIndex + 1).padStart(2, '0')} · {node.id}
                       </span>
                       {isCurrent && (
-                        <span className="rounded bg-cursor/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-cursor">
-                          CURRENT
+                        <span className="shrink-0 rounded bg-cursor/20 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-cursor">
+                          now
                         </span>
                       )}
                       {isForward && (
-                        <span className="rounded bg-ghost/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ghost">
-                          FWD
+                        <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ghost">
+                          fwd
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-1.5 truncate text-[13px] font-medium text-ink-1">
+                    <p className="mt-1 truncate text-[13px] font-medium text-ink-1">
                       {node.title}
                     </p>
                     <p className="truncate font-mono text-[11px] text-ink-3">
                       {shortHost(node.url)}
                     </p>
 
-                    <div className="mt-2 flex items-center justify-between gap-1 border-t border-line/80 pt-1.5 font-mono text-[10px] text-ink-3">
-                      <span className="truncate">← {node.prevId ?? 'null'}</span>
-                      <span className="truncate">{node.nextId ?? 'null'} →</span>
+                    <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-line/80 pt-1 font-mono text-[10px] text-ink-3">
+                      <span className="truncate">←{node.prevId ?? 'null'}</span>
+                      <span className="truncate">{node.nextId ?? 'null'}→</span>
                     </div>
                   </button>
 
                   {nodeIndex < chain.length - 1 && (
                     <div
                       aria-hidden="true"
-                      className={`flex shrink-0 flex-col items-center font-mono text-[10px] ${
+                      className={`flex shrink-0 flex-col items-center font-mono text-[10px] leading-tight ${
                         nodeIndex >= currentIndex ? 'text-ghost/75' : 'text-filament'
                       }`}
                     >
-                      <span>next →</span>
-                      <span>← prev</span>
+                      <span>→</span>
+                      <span>←</span>
                     </div>
                   )}
                 </div>
@@ -229,30 +228,29 @@ export default function PageView({
             })}
 
             <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
-              <span className="h-px w-3 bg-filament/50" />
-              <ArrowRight size={12} className="-ml-1" />
+              <ArrowRight size={12} />
             </div>
             <div
               title="tail.nextId = null"
-              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1 font-mono text-[11px] text-ink-3"
+              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
             >
               TAIL
             </div>
 
             {/* Ghosted / Faded Pruned Forward Nodes */}
             {prunedNodes.length > 0 && (
-              <div className="ml-1 flex shrink-0 items-center gap-2 border-l border-dashed border-ghost/40 pl-3">
+              <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-dashed border-ghost/40 pl-2">
                 {prunedNodes.map((ghost) => (
                   <div
                     key={`pruned-${ghost.id}`}
                     title={`Pruned forward node: ${ghost.title} (${ghost.url})`}
-                    className="bhtce-fade flex w-[156px] shrink-0 flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2.5 opacity-55"
+                    className="bhtce-fade flex w-[124px] shrink-0 flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2 opacity-60"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] text-ghost/80">
+                      <span className="truncate font-mono text-[10px] text-ghost/85">
                         {ghost.id}
                       </span>
-                      <span className="rounded bg-ghost/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ghost">
+                      <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-ghost">
                         PRUNED
                       </span>
                     </div>
