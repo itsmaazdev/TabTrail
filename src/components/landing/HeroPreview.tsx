@@ -17,6 +17,8 @@ import {
   runCommandScript,
   tabLabel,
 } from '../../engine';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
+import type { ThemeId } from '../../lib/useTheme';
 
 const PREVIEW_URLS = [
   'wikipedia.org',
@@ -59,7 +61,7 @@ function shortHost(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
-export default function HeroPreview() {
+export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }) {
   const [session, setSession] = useState<PreviewSession>(createPreviewSession);
 
   const { engine, lastTruncated } = session;
@@ -117,8 +119,20 @@ export default function HeroPreview() {
   return (
     <div
       id="preview"
-      className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+      onMouseMove={handlePointerGlow}
+      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
     >
+      {theme === 'bento' && (
+        <div className="flex items-center justify-between border-b border-line bg-well px-4 py-2.5">
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
+          </div>
+          <span className="font-mono text-xs text-ink-3">TabTrail — Interactive Preview</span>
+          <span className="w-12" aria-hidden="true" />
+        </div>
+      )}
       {/* Preview control bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -178,7 +192,7 @@ export default function HeroPreview() {
       {/* Dual diagram: DLL Chain + Live MRU Stack */}
       <div className="grid grid-cols-1 divide-y divide-line lg:grid-cols-[minmax(0,1fr)_272px] lg:divide-x lg:divide-y-0">
         {/* Doubly-Linked History Chain */}
-        <div className="min-w-0 bg-well p-4 sm:p-5">
+        <div className="dll-canvas-bg min-w-0 bg-well p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">

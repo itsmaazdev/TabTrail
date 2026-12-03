@@ -109,7 +109,7 @@ export default function LandingPage({
           </div>
 
           <div className="mt-12 md:mt-16">
-            <HeroPreview />
+            <HeroPreview theme={theme} />
           </div>
         </section>
 
