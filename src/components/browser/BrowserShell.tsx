@@ -7,6 +7,7 @@ import type { ThemeId } from '../../lib/useTheme';
 import TabStrip from './TabStrip';
 import NavigationBar from './NavigationBar';
 import PageView from './PageView';
+import type { NavDirection } from './PageView';
 import TabCycleHud from './TabCycleHud';
 
 interface BrowserShellProps {
@@ -146,6 +147,20 @@ export default function BrowserShell({
   const activePrunedNodes =
     prunedTrail && prunedTrail.tabId === state.activeTabId ? prunedTrail.nodes : [];
 
+  const progressTrigger =
+    lastRecord && (lastRecord.actionType === 'VISIT' || lastRecord.actionType === 'RELOAD')
+      ? lastRecord.seq
+      : 0;
+
+  const navDirection: NavDirection =
+    lastRecord?.actionType === 'BACK'
+      ? 'BACK'
+      : lastRecord?.actionType === 'FORWARD'
+        ? 'FORWARD'
+        : lastRecord?.actionType === 'VISIT' || lastRecord?.actionType === 'RELOAD'
+          ? 'VISIT'
+          : 'SWITCH';
+
   function handleJumpSteps(delta: number) {
     if (isPreview || delta === 0) return;
     const action: EngineAction = delta < 0 ? { type: 'BACK' } : { type: 'FORWARD' };
@@ -192,6 +207,7 @@ export default function BrowserShell({
         canGoForward={canGoForward}
         currentUrl={currentUrl}
         syncKey={state.seqCounter}
+        progressTrigger={progressTrigger}
         showWindowControls={false}
         onVisit={(url) => onDispatch({ type: 'VISIT', url })}
         onBack={() => onDispatch({ type: 'BACK' })}
@@ -221,6 +237,7 @@ export default function BrowserShell({
       {/* Interactive Page Viewport + Node-and-Edge Doubly-Linked List Canvas */}
       <PageView
         tab={activeTab}
+        navDirection={navDirection}
         prunedNodes={activePrunedNodes}
         prunedSeq={prunedTrail?.seq ?? 0}
         onDismissPruned={() => setPrunedTrail(null)}
