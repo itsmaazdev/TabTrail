@@ -29,15 +29,20 @@ interface NavigationBarProps {
   onOpenTab: () => void;
 }
 
+const LOCAL_HOST_PORT = /^(localhost|127\.0\.0\.1)(:\d+)?(?:[/?#].*)?$/i;
 const BARE_DOMAIN_LABEL = /^[a-z0-9][a-z0-9-]*$/i;
 
 /**
  * Auto-normalizes bare single-word domains (e.g. "google" -> "google.com")
- * while preserving dotted domains ("github.com") and deliberately malformed
- * inputs ("http://", "", "ftp://bad") so error demos still reach the engine.
+ * and local dev hosts ("localhost:5173" -> "http://localhost:5173") while
+ * preserving dotted domains ("github.com") and deliberately malformed inputs
+ * ("http://", "", "ftp://bad") so error demos still reach the engine.
  */
 export function resolveSmartUrl(raw: string): string {
   const trimmed = raw.trim();
+  if (LOCAL_HOST_PORT.test(trimmed)) {
+    return `http://${trimmed}`;
+  }
   if (BARE_DOMAIN_LABEL.test(trimmed)) {
     return `${trimmed.toLowerCase()}.com`;
   }
