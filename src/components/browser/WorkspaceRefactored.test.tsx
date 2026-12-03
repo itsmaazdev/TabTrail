@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveSmartUrl } from './NavigationBar';
 import BrowserShell from './BrowserShell';
+import CommandPalette from './CommandPalette';
 import ActionLogPanel from '../inspector/ActionLogPanel';
 import BatchConsole from '../inspector/BatchConsole';
 import { createInitialState, dispatchEngineAction, runCommandScript } from '../../engine';
@@ -123,5 +124,42 @@ describe('Workspace refactor', () => {
     const input = screen.getByLabelText('Address bar');
     fireEvent.keyDown(input, { key: '[', altKey: true });
     expect(onDispatch).not.toHaveBeenCalled();
+  });
+
+  it('executes Visit URL, Presets, and Fault Injection from Spotlight CommandPalette', () => {
+    const state = createInitialState();
+    const onVisitUrl = vi.fn();
+    const onRunPreset = vi.fn();
+    const onInjectFault = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <CommandPalette
+        open
+        onClose={onClose}
+        tabs={state.tabs}
+        activeTabId={state.activeTabId}
+        onSwitchTab={vi.fn()}
+        onVisitUrl={onVisitUrl}
+        onRunPreset={onRunPreset}
+        onInjectFault={onInjectFault}
+        onRepair={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    );
+
+    const search = screen.getByLabelText('Command palette search');
+    fireEvent.change(search, { target: { value: 'google' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(onVisitUrl).toHaveBeenCalledWith('google.com');
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(search, { target: { value: 'Orphan node' } });
+    fireEvent.click(screen.getByText(/Inject Fault: Orphan node/i));
+    expect(onInjectFault).toHaveBeenCalledWith('ORPHAN_NODE');
+
+    fireEvent.change(search, { target: { value: 'Forward Branch' } });
+    fireEvent.click(screen.getByText(/Load preset: Forward Branch Truncation/i));
+    expect(onRunPreset).toHaveBeenCalledWith('forward-truncation');
   });
 });
