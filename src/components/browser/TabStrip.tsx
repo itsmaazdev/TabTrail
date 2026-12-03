@@ -77,58 +77,60 @@ export default function TabStrip({
     <div className="border-b border-line bg-well">
       {/* Window-Scope Top Bar: Open Tabs + New Tab + Linear/MRU Cycle Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-2">
-        <div
-          role="tablist"
-          aria-label="Open browser tabs"
-          className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
-        >
-          {tabs.map((tab) => {
-            const isActive = tab.id === activeTabId;
-            const title = activePageTitle(tab);
-            const label = `${tabLabel(tab.id)} · ${title}`;
-            const nodeCount = readHistoryChain(tab.history).length;
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Open browser tabs"
+            className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
+          >
+            {tabs.map((tab) => {
+              const isActive = tab.id === activeTabId;
+              const title = activePageTitle(tab);
+              const label = `${tabLabel(tab.id)} · ${title}`;
+              const nodeCount = readHistoryChain(tab.history).length;
 
-            return (
-              <div
-                key={tab.id}
-                role="presentation"
-                className={`group flex max-w-[200px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 transition-colors ${
-                  isActive
-                    ? 'border-filament/50 bg-surface-2 text-ink-1 shadow-[inset_0_1px_0_rgba(154,140,255,0.22)]'
-                    : 'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-2'
-                }`}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  title={label}
-                  onClick={() => onSwitchTab(tab.id)}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              return (
+                <div
+                  key={tab.id}
+                  role="presentation"
+                  className={`group flex max-w-[190px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 transition-colors ${
+                    isActive
+                      ? 'border-filament/50 bg-surface-2 text-ink-1 shadow-[inset_0_1px_0_rgba(154,140,255,0.22)]'
+                      : 'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-2'
+                  }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      isActive ? 'bg-cursor' : 'bg-ink-4'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate text-xs font-medium">{label}</span>
-                  <span className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums">
-                    ({nodeCount})
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onCloseTab(tab.id)}
-                  aria-label={`Close ${tabLabel(tab.id)}`}
-                  title={`Close ${tabLabel(tab.id)}`}
-                  className="shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-                >
-                  <X size={12} aria-hidden="true" />
-                </button>
-              </div>
-            );
-          })}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    title={label}
+                    onClick={() => onSwitchTab(tab.id)}
+                    className="flex min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        isActive ? 'bg-cursor' : 'bg-ink-4'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-xs font-medium">{label}</span>
+                    <span className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums">
+                      ({nodeCount})
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCloseTab(tab.id)}
+                    aria-label={`Close ${tabLabel(tab.id)}`}
+                    title={`Close ${tabLabel(tab.id)}`}
+                    className="shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+                  >
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
 
           <button
             type="button"
