@@ -301,7 +301,7 @@ export default function PageView({
             {/* HEAD anchor */}
             <div
               title="head.prevId = null"
-              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+              className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
             >
               HEAD
             </div>
@@ -329,10 +329,10 @@ export default function PageView({
                     }
                     className={`bhtce-causal-in group flex w-[144px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                       isCurrent
-                        ? 'border-cursor bg-cursor-quiet shadow-[0_0_24px_-10px_rgba(88,227,203,0.65)]'
+                        ? 'cursor-default border-cursor bg-cursor-quiet shadow-[0_0_24px_-10px_rgba(88,227,203,0.65)]'
                         : isForward
-                          ? 'border-dashed border-ghost/55 bg-ghost-quiet opacity-80 hover:border-ghost hover:opacity-100'
-                          : 'border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
+                          ? 'cursor-pointer border-dashed border-ghost/55 bg-ghost-quiet opacity-80 hover:border-ghost hover:opacity-100'
+                          : 'cursor-pointer border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -384,7 +384,7 @@ export default function PageView({
             </div>
             <div
               title="tail.nextId = null"
-              className="shrink-0 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+              className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
             >
               TAIL
             </div>
@@ -396,7 +396,7 @@ export default function PageView({
                   <div
                     key={`pruned-${ghost.id}`}
                     title={`Pruned forward node: ${ghost.title} (${ghost.url})`}
-                    className="bhtce-fade flex w-[124px] shrink-0 flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2 opacity-60"
+                    className="bhtce-fade flex w-[124px] shrink-0 cursor-default select-none flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2 opacity-60"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="truncate font-mono text-[10px] text-ghost/85">
