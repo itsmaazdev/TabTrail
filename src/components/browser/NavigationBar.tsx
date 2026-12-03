@@ -19,6 +19,8 @@ interface NavigationBarProps {
   currentUrl: string;
   /** Bumps on every engine action so the field re-syncs after RESET/errors. */
   syncKey?: number;
+  /** When false, Window-scope cycling and New Tab controls are hosted in TabStrip. */
+  showWindowControls?: boolean;
   onVisit: (url: string) => void;
   onBack: () => void;
   onForward: () => void;
@@ -27,14 +29,30 @@ interface NavigationBarProps {
   onOpenTab: () => void;
 }
 
+const BARE_DOMAIN_LABEL = /^[a-z0-9][a-z0-9-]*$/i;
+
+/**
+ * Auto-normalizes bare single-word domains (e.g. "google" -> "google.com")
+ * while preserving dotted domains ("github.com") and deliberately malformed
+ * inputs ("http://", "", "ftp://bad") so error demos still reach the engine.
+ */
+export function resolveSmartUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (BARE_DOMAIN_LABEL.test(trimmed)) {
+    return `${trimmed.toLowerCase()}.com`;
+  }
+  return raw;
+}
+
 const ROUND_BUTTON =
-  'flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#0a0d13] text-slate-300 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white';
+  'flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface-2 text-ink-2 transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export default function NavigationBar({
   canGoBack,
   canGoForward,
   currentUrl,
   syncKey,
+  showWindowControls = true,
   onVisit,
   onBack,
   onForward,
@@ -51,29 +69,29 @@ export default function NavigationBar({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onVisit(draft);
+    onVisit(resolveSmartUrl(draft));
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-white/5 bg-[#11151d] px-3 py-2">
-      <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-1 px-3 py-2.5">
+      <div className="flex items-center gap-1" role="group" aria-label="Page navigation">
         <button
           type="button"
           onClick={onBack}
           title={canGoBack ? 'Back' : 'Back — already at start of history'}
           aria-label="Back"
-          className={`${ROUND_BUTTON} ${canGoBack ? '' : 'text-slate-600 hover:text-slate-500'}`}
+          className={`${ROUND_BUTTON} ${canGoBack ? '' : 'text-ink-4 hover:text-ink-3'}`}
         >
-          <ArrowLeft size={13} />
+          <ArrowLeft size={14} aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={onForward}
           title={canGoForward ? 'Forward' : 'Forward — no forward history available'}
           aria-label="Forward"
-          className={`${ROUND_BUTTON} ${canGoForward ? '' : 'text-slate-600 hover:text-slate-500'}`}
+          className={`${ROUND_BUTTON} ${canGoForward ? '' : 'text-ink-4 hover:text-ink-3'}`}
         >
-          <ArrowRight size={13} />
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -82,81 +100,91 @@ export default function NavigationBar({
           aria-label="Reload"
           className={ROUND_BUTTON}
         >
-          <RefreshCw size={13} />
+          <RefreshCw size={13} aria-hidden="true" />
         </button>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-white/10 bg-[#0a0d13] px-2.5 py-1.5 transition-colors focus-within:border-sky-400/60"
+        className="flex min-w-[200px] flex-1 items-center gap-2 rounded-[var(--radius-md)] border border-line bg-well px-3 py-1.5 transition-colors focus-within:border-filament"
       >
-        <Globe size={13} className="shrink-0 text-emerald-400/80" />
+        <Globe size={13} className="shrink-0 text-cursor" aria-hidden="true" />
         <input
           aria-label="Address bar"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           spellCheck={false}
-          placeholder="Enter a URL, e.g. github.com"
-          className="min-w-0 flex-1 bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-600"
+          placeholder='Enter a URL or bare host (e.g. "google" or "github.com")'
+          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-ink-1 outline-none placeholder:text-ink-4"
         />
         <button
           type="submit"
-          className="shrink-0 rounded bg-sky-500/90 px-2 py-1 text-[10px] font-semibold text-slate-950 transition-colors hover:bg-sky-400"
+          className="shrink-0 rounded-[var(--radius-sm)] bg-filament px-2.5 py-1 text-xs font-semibold text-canvas transition-colors hover:bg-filament-deep hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Visit
         </button>
       </form>
 
-      <div className="flex items-center gap-1.5">
-        <div className="flex items-center rounded-md border border-white/10 bg-[#0a0d13] p-0.5 text-[10px]">
-          <button
-            type="button"
-            onClick={() => setMode('LINEAR')}
-            className={`rounded px-1.5 py-0.5 transition-colors ${
-              mode === 'LINEAR' ? 'bg-sky-400/15 text-sky-300' : 'text-slate-500 hover:text-slate-300'
-            }`}
-          >
-            Linear
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('MRU')}
-            className={`rounded px-1.5 py-0.5 transition-colors ${
-              mode === 'MRU' ? 'bg-sky-400/15 text-sky-300' : 'text-slate-500 hover:text-slate-300'
-            }`}
-          >
-            MRU
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => onCycle('PREV', mode)}
-          title={`Previous tab (${mode.toLowerCase()} order)`}
-          aria-label="Previous tab"
-          className={ROUND_BUTTON}
-        >
-          <ChevronLeft size={14} />
-        </button>
-        <span className="hidden text-[9px] uppercase tracking-wider text-slate-500 sm:inline">tab</span>
-        <button
-          type="button"
-          onClick={() => onCycle('NEXT', mode)}
-          title={`Next tab (${mode.toLowerCase()} order)`}
-          aria-label="Next tab"
-          className={ROUND_BUTTON}
-        >
-          <ChevronRight size={14} />
-        </button>
-      </div>
+      {showWindowControls && (
+        <>
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-well p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setMode('LINEAR')}
+                className={`rounded px-2 py-0.5 transition-colors ${
+                  mode === 'LINEAR'
+                    ? 'bg-filament-quiet text-filament'
+                    : 'text-ink-3 hover:text-ink-1'
+                }`}
+              >
+                Linear
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('MRU')}
+                className={`rounded px-2 py-0.5 transition-colors ${
+                  mode === 'MRU'
+                    ? 'bg-filament-quiet text-filament'
+                    : 'text-ink-3 hover:text-ink-1'
+                }`}
+              >
+                MRU
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => onCycle('PREV', mode)}
+              title={`Previous tab (${mode.toLowerCase()} order)`}
+              aria-label="Previous tab"
+              className={ROUND_BUTTON}
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <span className="hidden text-[11px] uppercase tracking-wider text-ink-3 sm:inline">
+              tab
+            </span>
+            <button
+              type="button"
+              onClick={() => onCycle('NEXT', mode)}
+              title={`Next tab (${mode.toLowerCase()} order)`}
+              aria-label="Next tab"
+              className={ROUND_BUTTON}
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
 
-      <button
-        type="button"
-        onClick={onOpenTab}
-        className="hidden items-center gap-1.5 rounded-md border border-white/10 bg-[#0a0d13] px-2 py-1.5 text-[10px] font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white sm:flex"
-      >
-        <Plus size={11} />
-        New tab
-      </button>
+          <button
+            type="button"
+            onClick={onOpenTab}
+            className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 sm:flex"
+          >
+            <Plus size={12} aria-hidden="true" />
+            New tab
+          </button>
+        </>
+      )}
     </div>
   );
 }
