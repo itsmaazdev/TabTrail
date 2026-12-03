@@ -894,6 +894,7 @@ function resetAction(state: BrowserEngineState): EngineDispatchResult {
       seqCounter: 0,
       nextIds: { tab: shell.nextTabCounter, node: shell.nextNodeCounter },
       lastError: null,
+      lastReport: state.lastReport,
     },
     actionType: 'RESET',
     appliedActionType: 'RESET',
