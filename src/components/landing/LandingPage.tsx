@@ -9,6 +9,7 @@ import FeatureBento from './FeatureBento';
 import GuidedPresets from './GuidedPresets';
 import InvariantsSection from './InvariantsSection';
 import EngineeringProof from './EngineeringProof';
+import DownloadSection from './DownloadSection';
 
 function GitHubIcon() {
   return (
@@ -51,12 +52,12 @@ export default function LandingPage({
             <span className="font-editorial text-2xl font-bold text-[var(--text-plum-deep)]">
               {LANDING_NAV.brand}
             </span>
-            <span className="hidden font-editorial-mono text-[11px] font-medium text-[var(--text-muted)] sm:inline">
+            <span className="hidden font-editorial-mono text-[11px] font-medium text-[var(--text-muted)] xl:inline">
               {LANDING_NAV.brandSub}
             </span>
           </a>
 
-          <nav aria-label="Landing sections" className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] lg:gap-8 md:flex">
+          <nav aria-label="Landing sections" className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] lg:flex">
             {LANDING_NAV.links.map((link) => (
               <a
                 key={link.href}
@@ -168,7 +169,10 @@ export default function LandingPage({
         {/* 7. Engineering Proof & Q&A Accordion */}
         <EngineeringProof />
 
-        {/* 8. Final CTA Panel */}
+        {/* 8. Multi-OS Download & Install Section */}
+        <DownloadSection />
+
+        {/* 9. Final CTA Panel */}
         <section className="mx-auto w-full max-w-6xl px-6 pb-16 md:pb-24">
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-cta-wash)] px-6 py-14 text-center sm:px-12">
             <h2 className="mx-auto max-w-2xl font-editorial text-3xl font-bold leading-[1.15] text-[var(--text-primary)] sm:text-4xl">
@@ -261,8 +265,26 @@ export default function LandingPage({
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
-            <p>Browser History &amp; Tab Cycle Engine</p>
+          <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>Browser History &amp; Tab Cycle Engine</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href={LANDING_FOOTER.portfolioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--text-plum)] transition-colors hover:underline"
+              >
+                {LANDING_FOOTER.portfolioLabel}
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={`mailto:${LANDING_FOOTER.email}`}
+                className="font-editorial-mono transition-colors hover:text-[var(--text-plum)]"
+              >
+                {LANDING_FOOTER.email}
+              </a>
+            </div>
             <p className="font-editorial-mono">{LANDING_FOOTER.stack}</p>
           </div>
         </div>
