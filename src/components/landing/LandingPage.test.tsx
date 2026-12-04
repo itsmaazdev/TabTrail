@@ -118,6 +118,49 @@ describe('LandingPage', () => {
     expect(faqToggle).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('renders macOS, Windows, and Linux download cards with offline HTML and GitHub archive links', () => {
+    render(
+      <LandingPage
+        theme="editorial"
+        onChangeTheme={vi.fn()}
+        onLaunchEngine={vi.fn()}
+        onLaunchPreset={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: /Run TabTrail natively on macOS, Windows, or Linux/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'macOS' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Windows' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Linux' })).toBeInTheDocument();
+
+    const offlineLinks = screen.getAllByRole('link', { name: /Download Offline App \(\.html\)/i });
+    expect(offlineLinks).toHaveLength(3);
+    for (const link of offlineLinks) {
+      expect(link).toHaveAttribute('href', '/TabTrail-offline.html');
+    }
+
+    const zipLinks = screen.getAllByRole('link', { name: /Source Archive \(\.zip\)/i });
+    expect(zipLinks).toHaveLength(2);
+    expect(zipLinks[0]).toHaveAttribute(
+      'href',
+      'https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.zip',
+    );
+
+    expect(screen.getByRole('link', { name: /Source Tarball \(\.tar\.gz\)/i })).toHaveAttribute(
+      'href',
+      'https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.tar.gz',
+    );
+
+    expect(screen.getByRole('link', { name: 'maazkhan.pp.ua' })).toHaveAttribute(
+      'href',
+      'https://maazkhan.pp.ua',
+    );
+    expect(screen.getByRole('link', { name: 'maazkhanofficial9@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:maazkhanofficial9@gmail.com',
+    );
+  });
+
   it('builds valid preset states for all three guided scenarios', () => {
     const truncation = buildPresetState('forward-truncation');
     expect(truncation.state.lastReport.passed).toBe(true);
