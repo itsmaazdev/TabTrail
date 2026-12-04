@@ -26,6 +26,8 @@ import CommandPalette from './components/browser/CommandPalette';
 import type { InspectorTab } from './components/inspector/InspectorPanel';
 import InspectorPanel from './components/inspector/InspectorPanel';
 import LandingPage from './components/landing/LandingPage';
+import FlameCursor from './components/FlameCursor';
+import GlobalButtonGlow from './components/GlobalButtonGlow';
 import ThemeSwitcher from './components/ThemeSwitcher';
 import type { PresetId } from './content/landing';
 import { buildPresetState } from './content/landing';
@@ -169,6 +171,8 @@ export default function App() {
   if (route === 'landing') {
     return (
       <MotionConfig reducedMotion={motionMode === 'reduced' ? 'always' : 'user'}>
+        <FlameCursor reducedMotion={motionMode === 'reduced'} />
+        <GlobalButtonGlow reducedMotion={motionMode === 'reduced'} />
         <LandingPage
           theme={theme}
           onChangeTheme={setTheme}
@@ -181,6 +185,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={motionMode === 'reduced' ? 'always' : 'user'}>
+      <FlameCursor reducedMotion={motionMode === 'reduced'} />
+      <GlobalButtonGlow reducedMotion={motionMode === 'reduced'} />
       <div className="studio-editorial-bg min-h-screen overflow-x-clip font-[Inter,sans-serif] text-[var(--text-primary)]">
         {/* 1. Unified Single-Row Sticky Top Bar */}
         <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/88 backdrop-blur-md">
