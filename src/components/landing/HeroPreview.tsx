@@ -63,6 +63,7 @@ function shortHost(url: string): string {
 
 export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }) {
   const [session, setSession] = useState<PreviewSession>(createPreviewSession);
+  const [guideStep, setGuideStep] = useState<'back' | 'visit' | 'done'>('back');
 
   const { engine, lastTruncated } = session;
   const activeTab = activeTabOf(engine);
@@ -73,6 +74,8 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
   const canGoBack = Boolean(currentNode?.prevId);
   const lastRecord = engine.actionLog[engine.actionLog.length - 1];
   const report = engine.lastReport;
+  const shouldPulseBack = guideStep === 'back' && canGoBack;
+  const shouldPulseVisit = guideStep === 'visit';
 
   function handleVisit() {
     setSession((prev) => {
@@ -84,6 +87,9 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
         lastTruncated: result.truncatedCount,
       };
     });
+    if (guideStep === 'visit') {
+      setGuideStep('done');
+    }
   }
 
   function handleBack() {
@@ -95,6 +101,9 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
         lastTruncated: 0,
       };
     });
+    if (guideStep === 'back') {
+      setGuideStep('visit');
+    }
   }
 
   function handleCycleMru() {
@@ -114,6 +123,7 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
 
   function handleReset() {
     setSession(createPreviewSession());
+    setGuideStep('back');
   }
 
   return (
@@ -155,7 +165,12 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
           <button
             type="button"
             onClick={handleVisit}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament/40 bg-filament-quiet px-3 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:border-filament hover:bg-filament/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            data-guide-active={shouldPulseVisit ? 'true' : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              shouldPulseVisit
+                ? 'bhtce-cue-pulse border-cursor bg-cursor-quiet text-ink-1'
+                : 'border-filament/40 bg-filament-quiet text-ink-1 hover:border-filament hover:bg-filament/20'
+            }`}
           >
             <Plus size={13} aria-hidden="true" />
             Visit
@@ -164,7 +179,12 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
             type="button"
             onClick={handleBack}
             disabled={!canGoBack}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:border-ink-3/50 hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            data-guide-active={shouldPulseBack ? 'true' : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              shouldPulseBack
+                ? 'bhtce-cue-pulse border-cursor bg-cursor-quiet text-ink-1'
+                : 'border-line-strong bg-surface-2 text-ink-1 hover:border-ink-3/50 hover:bg-surface-3'
+            }`}
           >
             <ArrowLeft size={13} aria-hidden="true" />
             Back
@@ -272,12 +292,38 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
             <span className="shrink-0 font-mono text-xs text-ink-3">tail</span>
           </div>
 
-          <p className="mt-2.5 text-xs text-ink-3">
-            <span className="text-cursor">Teal</span> marks the active cursor. Click{' '}
-            <span className="font-medium text-ink-2">Back</span> to move into forward history, then{' '}
-            <span className="font-medium text-ink-2">Visit</span> to watch{' '}
-            <span className="text-ghost">amber</span> forward nodes get pruned.
-          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+            {guideStep === 'back' && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cursor/40 bg-cursor-quiet px-2.5 py-0.5 font-mono text-[11px] font-medium text-cursor">
+                Step 1/2 · Click Back
+              </span>
+            )}
+            {guideStep === 'visit' && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ghost/45 bg-ghost-quiet px-2.5 py-0.5 font-mono text-[11px] font-medium text-ghost">
+                Step 2/2 · Click Visit to prune
+              </span>
+            )}
+            {guideStep === 'done' && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-pass/40 bg-pass/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-pass">
+                Forward branch pruned
+              </span>
+            )}
+            <p>
+              <span className="text-cursor">Teal</span> marks the active cursor.{' '}
+              {guideStep === 'visit' ? (
+                <>
+                  Forward history is now marked in <span className="text-ghost">amber</span> — click{' '}
+                  <span className="font-medium text-ink-2">Visit</span> to watch it get pruned.
+                </>
+              ) : (
+                <>
+                  Click <span className="font-medium text-ink-2">Back</span> to move into forward history, then{' '}
+                  <span className="font-medium text-ink-2">Visit</span> to watch{' '}
+                  <span className="text-ghost">amber</span> forward nodes get pruned.
+                </>
+              )}
+            </p>
+          </div>
         </div>
 
         {/* Live MRU Stack */}

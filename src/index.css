@@ -293,6 +293,20 @@ body {
   animation: bhtce-causal-in var(--motion-causal) var(--ease-causal);
 }
 
+@keyframes bhtce-cue-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-cursor) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-cursor) 0%, transparent);
+  }
+}
+
+.bhtce-cue-pulse {
+  animation: bhtce-cue-pulse 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -300,6 +314,7 @@ body {
 
   .bhtce-fade,
   .bhtce-causal-in,
+  .bhtce-cue-pulse,
   .dll-march-fwd,
   .dll-march-rev {
     animation: none !important;
@@ -315,6 +330,7 @@ body {
 
 [data-motion="reduced"] .bhtce-fade,
 [data-motion="reduced"] .bhtce-causal-in,
+[data-motion="reduced"] .bhtce-cue-pulse,
 [data-motion="reduced"] .dll-march-fwd,
 [data-motion="reduced"] .dll-march-rev {
   animation: none !important;
