@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, FlaskConical, ShieldCheck, Wrench, XCircle } from 'lucide-react';
 import type { InvariantResult } from '../../types/engine';
 import type { FaultType } from '../../engine/contract';
-import { handlePointerGlow } from '../../lib/usePointerGlow';
 
 interface ConsistencyPanelProps {
   invariants: InvariantResult[];
@@ -39,46 +38,36 @@ export default function ConsistencyPanel({
   return (
     <motion.section
       key={`consistency-card-${shakeTick}`}
-      onMouseMove={handlePointerGlow}
       initial={isFaulted && shakeTick > 0 ? { x: 0 } : false}
-      animate={
-        isFaulted
-          ? {
-              x: [-5, 5, -4, 4, 0],
-              boxShadow: '0 0 36px -8px rgba(251, 113, 133, 0.45)',
-            }
-          : {
-              x: 0,
-              boxShadow: '0 0 24px -14px rgba(52, 211, 153, 0.28)',
-            }
-      }
-      transition={{
-        x: { duration: 0.36, ease: 'easeInOut' },
-        boxShadow: { duration: 0.25 },
-      }}
-      className={`theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border bg-surface-1 transition-colors ${
-        isFaulted ? 'border-fail/55' : 'border-line'
-      }`}
+      animate={isFaulted ? { x: [-5, 5, -4, 4, 0] } : { x: 0 }}
+      transition={{ x: { duration: 0.36, ease: 'easeInOut' } }}
+      className="flex flex-col bg-[var(--bg-surface)]"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
-        <div className="flex items-center gap-2">
-          <ShieldCheck
-            size={15}
-            className={!isFaulted ? 'text-pass' : 'text-fail'}
-            aria-hidden="true"
-          />
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-lg ${
+              !isFaulted
+                ? 'bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]'
+                : 'bg-fail/10 text-fail'
+            }`}
+          >
+            <ShieldCheck size={14} aria-hidden="true" />
+          </span>
           <div>
-            <h2 className="text-sm font-semibold text-ink-1">Consistency engine</h2>
-            <p className="text-xs text-ink-3">
-              Six invariants evaluated automatically after every action — including blocked and failed ones.
+            <h2 className="font-editorial text-base font-bold text-[var(--text-primary)]">
+              Consistency Engine
+            </h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Six invariants evaluated after every action
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span
-            className={`rounded-[var(--radius-sm)] border px-2 py-1 font-mono text-xs font-semibold tabular-nums ${
+            className={`rounded-full border px-2.5 py-0.5 font-editorial-mono text-[11px] font-semibold tabular-nums ${
               !isFaulted
-                ? 'border-pass/30 bg-pass/10 text-pass'
+                ? 'border-[var(--studio-mint-border)] bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]'
                 : 'border-fail/30 bg-fail/10 text-fail'
             }`}
           >
@@ -87,30 +76,38 @@ export default function ConsistencyPanel({
           <button
             type="button"
             onClick={onRepair}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-plum)] transition-colors hover:bg-[var(--bg-pill-lavender)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <Wrench size={12} aria-hidden="true" />
+            <Wrench size={11} aria-hidden="true" />
             Repair state
           </button>
         </div>
       </header>
 
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-[var(--border-subtle)]">
         {invariants.map((invariant) => (
-          <li key={invariant.id} className="flex items-start gap-3 px-4 py-2.5">
+          <li key={invariant.id} className="flex items-start gap-2.5 px-4 py-3">
             {invariant.passed ? (
-              <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-pass" aria-hidden="true" />
+              <CheckCircle2
+                size={14}
+                className="mt-0.5 shrink-0 text-[var(--studio-mint-text)]"
+                aria-hidden="true"
+              />
             ) : (
               <XCircle size={14} className="mt-0.5 shrink-0 text-fail" aria-hidden="true" />
             )}
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-1">
-                {invariant.title}
-                <span className="font-mono text-[10px] uppercase tracking-wide text-ink-3">
+              <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <span>{invariant.title}</span>
+                <span className="rounded bg-[var(--bg-pill-lavender)] px-1.5 py-0.5 font-editorial-mono text-[10px] font-medium uppercase tracking-wide text-[var(--text-plum)]">
                   {invariant.id}
                 </span>
               </p>
-              <p className={`mt-0.5 text-xs ${invariant.passed ? 'text-ink-3' : 'text-fail'}`}>
+              <p
+                className={`mt-0.5 text-[11px] leading-relaxed ${
+                  invariant.passed ? 'text-[var(--text-muted)]' : 'text-fail'
+                }`}
+              >
                 {invariant.detail}
               </p>
             </div>
@@ -118,9 +115,9 @@ export default function ConsistencyPanel({
         ))}
       </ul>
 
-      <div className="border-t border-line bg-well px-4 py-3">
+      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-ink-3">
+          <p className="flex items-center gap-1.5 font-editorial-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             <FlaskConical size={12} className="text-fail" aria-hidden="true" />
             Demo fault injection
           </p>
@@ -130,16 +127,16 @@ export default function ConsistencyPanel({
                 key={fault.type}
                 type="button"
                 onClick={() => onInjectFault(fault.type)}
-                className="rounded-[var(--radius-sm)] border border-fail/30 bg-fail/10 px-2.5 py-1 text-xs font-medium text-fail transition-colors hover:bg-fail/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="rounded-full border border-fail/30 bg-fail/10 px-2.5 py-1 text-[11px] font-medium text-fail transition-colors hover:bg-fail/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {fault.label}
               </button>
             ))}
           </div>
         </div>
-        <p className="mt-2 text-xs text-ink-3">
+        <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
           Injection deliberately corrupts the chain so the checker reports a live FAIL. Repair rebuilds the pointers,
-          drops orphans and restores a single acyclic head → tail list.
+          drops orphans, and restores a single acyclic head → tail list.
         </p>
       </div>
     </motion.section>
