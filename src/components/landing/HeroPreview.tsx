@@ -1,13 +1,5 @@
-import { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  GitBranch,
-  Plus,
-  RotateCcw,
-  Shuffle,
-} from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import type { BrowserEngineState } from '../../engine';
 import {
   activeTabOf,
@@ -17,7 +9,6 @@ import {
   runCommandScript,
   tabLabel,
 } from '../../engine';
-import { handlePointerGlow } from '../../lib/usePointerGlow';
 import type { ThemeId } from '../../lib/useTheme';
 
 const PREVIEW_URLS = [
@@ -34,6 +25,8 @@ interface PreviewSession {
   urlCursor: number;
   lastTruncated: number;
 }
+
+type SidebarView = 'overview' | 'mru' | 'log';
 
 function createPreviewSession(): PreviewSession {
   const initial = createInitialState();
@@ -61,9 +54,10 @@ function shortHost(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
-export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }) {
+export default function HeroPreview({ theme = 'editorial' }: { theme?: ThemeId }) {
   const [session, setSession] = useState<PreviewSession>(createPreviewSession);
   const [guideStep, setGuideStep] = useState<'back' | 'visit' | 'done'>('back');
+  const [sidebarView, setSidebarView] = useState<SidebarView>('overview');
 
   const { engine, lastTruncated } = session;
   const activeTab = activeTabOf(engine);
@@ -76,6 +70,7 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
   const report = engine.lastReport;
   const shouldPulseBack = guideStep === 'back' && canGoBack;
   const shouldPulseVisit = guideStep === 'visit';
+  const allValid = report.passedCount === report.total;
 
   function handleVisit() {
     setSession((prev) => {
@@ -121,289 +116,420 @@ export default function HeroPreview({ theme = 'precision' }: { theme?: ThemeId }
     });
   }
 
+  function handleSwitchTab(tabId: string) {
+    setSession((prev) => {
+      const result = dispatchEngineAction(prev.engine, { type: 'SWITCH_TAB', tabId });
+      return {
+        ...prev,
+        engine: result.state,
+        lastTruncated: 0,
+      };
+    });
+    setSidebarView('overview');
+  }
+
   function handleReset() {
     setSession(createPreviewSession());
     setGuideStep('back');
+    setSidebarView('overview');
   }
 
   return (
     <div
       id="preview"
-      onMouseMove={handlePointerGlow}
-      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
+      data-theme-preview={theme}
+      className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_24px_60px_-20px_rgba(42,15,66,0.18)]"
     >
-      {theme === 'bento' && (
-        <div className="flex items-center justify-between border-b border-line bg-well px-4 py-2.5">
-          <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
-            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
-            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
-          </div>
-          <span className="font-mono text-xs text-ink-3">TabTrail — Interactive Preview</span>
-          <span className="w-12" aria-hidden="true" />
+      {/* macOS-style window top bar */}
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-window-bar)] px-4 py-2.5">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#D8D0E0]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#D8D0E0]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#D8D0E0]" />
         </div>
-      )}
-      {/* Preview control bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-            <GitBranch size={13} className="text-filament" />
-            Live Engine Preview
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-pass tabular-nums">
-            <Check size={12} aria-hidden="true" />
-            {report.passedCount}/{report.total} invariants
-          </span>
-          {lastTruncated > 0 && (
-            <span className="bhtce-fade inline-flex items-center rounded-full border border-ghost/40 bg-ghost-quiet px-2.5 py-0.5 text-xs font-medium text-ghost tabular-nums">
-              −{lastTruncated} fwd pruned
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleVisit}
-            data-guide-active={shouldPulseVisit ? 'true' : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-              shouldPulseVisit
-                ? 'bhtce-cue-pulse border-cursor bg-cursor-quiet text-ink-1'
-                : 'border-filament/40 bg-filament-quiet text-ink-1 hover:border-filament hover:bg-filament/20'
-            }`}
-          >
-            <Plus size={13} aria-hidden="true" />
-            Visit
-          </button>
-          <button
-            type="button"
-            onClick={handleBack}
-            disabled={!canGoBack}
-            data-guide-active={shouldPulseBack ? 'true' : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-              shouldPulseBack
-                ? 'bhtce-cue-pulse border-cursor bg-cursor-quiet text-ink-1'
-                : 'border-line-strong bg-surface-2 text-ink-1 hover:border-ink-3/50 hover:bg-surface-3'
-            }`}
-          >
-            <ArrowLeft size={13} aria-hidden="true" />
-            Back
-          </button>
-          <button
-            type="button"
-            onClick={handleCycleMru}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-cursor/35 bg-cursor-quiet px-3 py-1.5 text-xs font-medium text-cursor transition-colors hover:border-cursor/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <Shuffle size={13} aria-hidden="true" />
-            Cycle MRU
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            aria-label="Reset preview state"
-            title="Reset preview"
-            className="inline-flex items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface-2 p-1.5 text-ink-3 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-          </button>
-        </div>
+        <span className="font-editorial-mono text-[11px] text-[var(--text-muted)]">
+          bhtce · pure reducer preview
+        </span>
       </div>
 
-      {/* Dual diagram: DLL Chain + Live MRU Stack */}
-      <div className="grid grid-cols-1 divide-y divide-line lg:grid-cols-[minmax(0,1fr)_272px] lg:divide-x lg:divide-y-0">
-        {/* Doubly-Linked History Chain */}
-        <div className="min-w-0 bg-well p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-                Doubly-Linked Chain
-              </span>
-              <span className="rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs text-ink-2">
-                {activeTab ? tabLabel(activeTab.id) : '—'}
-              </span>
-            </div>
-            <span className="font-mono text-xs text-ink-3 tabular-nums">
-              {chain.length} {chain.length === 1 ? 'node' : 'nodes'}
-            </span>
+      {/* Mobile compact plum tab strip */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-[var(--bg-sidebar)] px-3 py-2 text-white sm:hidden">
+        <span className="mr-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white font-editorial text-xs font-bold text-[#2A0F42]">
+          T
+        </span>
+        {engine.tabs.map((tab) => {
+          const isCurrentTab = sidebarView === 'overview' && tab.id === engine.activeTabId;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleSwitchTab(tab.id)}
+              className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                isCurrentTab
+                  ? 'bg-[#4B1E75] text-white'
+                  : 'text-[#C6B8D6] hover:text-white'
+              }`}
+            >
+              {tabLabel(tab.id)}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setSidebarView('mru')}
+          className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+            sidebarView === 'mru' ? 'bg-[#4B1E75] text-white' : 'text-[#C6B8D6] hover:text-white'
+          }`}
+        >
+          MRU Stack
+        </button>
+        <button
+          type="button"
+          onClick={() => setSidebarView('log')}
+          className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+            sidebarView === 'log' ? 'bg-[#4B1E75] text-white' : 'text-[#C6B8D6] hover:text-white'
+          }`}
+        >
+          Action Log
+        </button>
+      </div>
+
+      {/* Split sidebar + live workspace */}
+      <div className="flex min-h-[396px] flex-col sm:flex-row">
+        {/* Left vertical dark plum sidebar (~116px) */}
+        <aside
+          aria-label="Preview navigation"
+          className="hidden w-[116px] shrink-0 flex-col bg-[var(--bg-sidebar)] p-3.5 text-white sm:flex"
+        >
+          <div className="mb-6 flex h-8 w-8 items-center justify-center rounded-lg bg-white font-editorial text-lg font-bold text-[#2A0F42]">
+            T
           </div>
-
-          <div
-            role="list"
-            aria-label="Active tab doubly-linked history chain"
-            className="bhtce-scroll flex items-center gap-2 overflow-x-auto pb-2"
-          >
-            <span className="shrink-0 font-mono text-xs text-ink-3">head</span>
-            <ArrowRight size={12} className="shrink-0 text-filament/70" aria-hidden="true" />
-
-            {chain.map((node, index) => {
-              const isCurrent = node.id === currentId;
-              const isForward = currentIndex >= 0 && index > currentIndex;
-
+          <ul className="space-y-1 text-xs">
+            {engine.tabs.map((tab) => {
+              const isCurrentTab = sidebarView === 'overview' && tab.id === engine.activeTabId;
               return (
-                <div key={node.id} role="listitem" className="flex shrink-0 items-center gap-2">
-                  <div
-                    aria-current={isCurrent ? 'page' : undefined}
-                    className={`bhtce-causal-in flex min-w-[132px] flex-col rounded-[var(--radius-md)] border px-3 py-2 transition-colors ${
-                      isCurrent
-                        ? 'border-cursor bg-cursor-quiet'
-                        : isForward
-                          ? 'border-dashed border-ghost/60 bg-ghost-quiet opacity-75'
-                          : 'border-line bg-surface-2'
+                <li key={tab.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchTab(tab.id)}
+                    className={`w-full rounded-lg px-2.5 py-2 text-left font-medium transition-colors ${
+                      isCurrentTab
+                        ? 'bg-[#4B1E75] text-white'
+                        : 'text-[#C6B8D6] hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-ink-3 tabular-nums">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      {isCurrent && (
-                        <span className="rounded bg-cursor/20 px-1.5 py-0.5 font-mono text-[11px] font-medium text-cursor">
-                          now
-                        </span>
-                      )}
-                      {isForward && (
-                        <span className="rounded bg-ghost/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-ghost">
-                          fwd
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 truncate text-[13px] font-medium text-ink-1">
-                      {node.title}
-                    </p>
-                    <p className="truncate font-mono text-xs text-ink-3">
-                      {shortHost(node.url)}
-                    </p>
-                  </div>
-
-                  {index < chain.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className={`shrink-0 font-mono text-xs ${
-                        index >= currentIndex ? 'text-ghost/75' : 'text-filament'
-                      }`}
-                    >
-                      ⇄
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-
-            <ArrowRight size={12} className="shrink-0 text-filament/70" aria-hidden="true" />
-            <span className="shrink-0 font-mono text-xs text-ink-3">tail</span>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-3">
-            {guideStep === 'back' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cursor/40 bg-cursor-quiet px-2.5 py-0.5 font-mono text-[11px] font-medium text-cursor">
-                Step 1/2 · Click Back
-              </span>
-            )}
-            {guideStep === 'visit' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ghost/45 bg-ghost-quiet px-2.5 py-0.5 font-mono text-[11px] font-medium text-ghost">
-                Step 2/2 · Click Visit to prune
-              </span>
-            )}
-            {guideStep === 'done' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-pass/40 bg-pass/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-pass">
-                Forward branch pruned
-              </span>
-            )}
-            <p>
-              <span className="text-cursor">Teal</span> marks the active cursor.{' '}
-              {guideStep === 'visit' ? (
-                <>
-                  Forward history is now marked in <span className="text-ghost">amber</span> — click{' '}
-                  <span className="font-medium text-ink-2">Visit</span> to watch it get pruned.
-                </>
-              ) : (
-                <>
-                  Click <span className="font-medium text-ink-2">Back</span> to move into forward history, then{' '}
-                  <span className="font-medium text-ink-2">Visit</span> to watch{' '}
-                  <span className="text-ghost">amber</span> forward nodes get pruned.
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-
-        {/* Live MRU Stack */}
-        <div className="bg-surface-1 p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-              MRU Stack
-            </span>
-            <span className="font-mono text-xs text-ink-3 tabular-nums">
-              {engine.mruOrder.length} tabs
-            </span>
-          </div>
-
-          <ol aria-label="Most recently used tab stack" className="space-y-2">
-            {engine.mruOrder.map((tabId, rank) => {
-              const tab = engine.tabs.find((item) => item.id === tabId);
-              const page =
-                tab && tab.history.currentId
-                  ? tab.history.nodes[tab.history.currentId]
-                  : null;
-              const isActive = tabId === engine.activeTabId;
-
-              return (
-                <li
-                  key={tabId}
-                  className={`flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2 transition-colors ${
-                    isActive
-                      ? 'border-cursor/60 bg-cursor-quiet'
-                      : 'border-line bg-surface-2'
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="font-mono text-xs text-ink-3 tabular-nums">
-                      #{rank + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-ink-1">
-                        {tabLabel(tabId)}
-                      </p>
-                      <p className="truncate font-mono text-xs text-ink-3">
-                        {page ? shortHost(page.url) : 'empty'}
-                      </p>
-                    </div>
-                  </div>
-                  {isActive && (
-                    <span className="shrink-0 rounded-full border border-cursor/40 bg-surface-1 px-2 py-0.5 font-mono text-[11px] text-cursor">
-                      now
-                    </span>
-                  )}
+                    {tabLabel(tab.id)}
+                  </button>
                 </li>
               );
             })}
-          </ol>
-        </div>
-      </div>
+            <li className="pt-2">
+              <button
+                type="button"
+                onClick={() => setSidebarView('mru')}
+                className={`w-full rounded-lg px-2.5 py-2 text-left font-medium transition-colors ${
+                  sidebarView === 'mru'
+                    ? 'bg-[#4B1E75] text-white'
+                    : 'text-[#C6B8D6] hover:text-white'
+                }`}
+              >
+                MRU Stack
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setSidebarView('log')}
+                className={`w-full rounded-lg px-2.5 py-2 text-left font-medium transition-colors ${
+                  sidebarView === 'log'
+                    ? 'bg-[#4B1E75] text-white'
+                    : 'text-[#C6B8D6] hover:text-white'
+                }`}
+              >
+                Action Log
+              </button>
+            </li>
+          </ul>
+        </aside>
 
-      {/* Engine trace readout */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2/60 px-4 py-2.5 text-xs sm:px-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 font-mono text-ink-3 tabular-nums">
-            seq {lastRecord?.seq ?? 0}
-          </span>
-          <span
-            className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-medium ${
-              lastRecord?.status === 'BLOCKED'
-                ? 'bg-warn/15 text-warn'
-                : lastRecord?.status === 'ERROR'
-                  ? 'bg-fail/15 text-fail'
-                  : 'bg-pass/15 text-pass'
-            }`}
-          >
-            {lastRecord?.status ?? 'READY'}
-          </span>
-          <span className="truncate text-ink-2">
-            {lastRecord?.message ?? 'Ready'}
-          </span>
+        {/* Right white workspace panel */}
+        <div className="flex min-w-0 flex-1 flex-col justify-between p-5">
+          <div>
+            {/* Header row */}
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-editorial-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  LIVE ENGINE PREVIEW · {activeTab ? tabLabel(activeTab.id) : 'Tab 1'} ·{' '}
+                  <span className="tabular-nums">
+                    {chain.length} {chain.length === 1 ? 'node' : 'nodes'}
+                  </span>
+                </p>
+                <h2 className="mt-0.5 font-editorial text-xl font-bold text-[var(--text-primary)]">
+                  Doubly-Linked Chain
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {lastTruncated > 0 && (
+                  <span className="bhtce-fade inline-flex items-center rounded-full border border-[#E59224]/35 bg-[#E59224]/15 px-2.5 py-1 font-editorial-mono text-[11px] font-semibold text-[#B45309] tabular-nums">
+                    −{lastTruncated} fwd pruned
+                  </span>
+                )}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums ${
+                    allValid
+                      ? 'bg-[var(--bg-pill-mint)] text-[var(--text-mint)]'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                  {report.passedCount}/{report.total} invariants
+                </span>
+              </div>
+            </div>
+
+            {/* Connected Horizontal Node Stepper */}
+            <div
+              role="list"
+              aria-label="Active tab doubly-linked history chain"
+              className="bhtce-scroll mt-4 flex items-start justify-between gap-0.5 overflow-x-auto px-1 pb-2 pt-1.5 sm:gap-1"
+            >
+              {chain.map((node, index) => {
+                const isCurrent = node.id === currentId;
+                const isVisited = currentIndex >= 0 && index < currentIndex;
+                const isForward = currentIndex >= 0 && index > currentIndex;
+
+                return (
+                  <Fragment key={node.id}>
+                    <div
+                      role="listitem"
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className="flex min-w-[56px] flex-col items-center text-center sm:min-w-[68px]"
+                    >
+                      <span
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
+                          isCurrent
+                            ? 'bg-[#E59224] text-white ring-4 ring-[#E59224]/20'
+                            : isVisited
+                              ? 'bg-[var(--accent-plum)] text-white'
+                              : 'border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {isCurrent ? '●' : isVisited ? '✓' : ''}
+                      </span>
+                      <span
+                        className={`mt-1.5 max-w-[64px] truncate text-[10px] sm:max-w-[76px] sm:text-[11px] ${
+                          isCurrent
+                            ? 'font-semibold text-[var(--text-primary)]'
+                            : 'text-[var(--text-secondary)]'
+                        }`}
+                        title={node.url}
+                      >
+                        {node.title}
+                      </span>
+                      <span className="font-editorial-mono text-[9px] text-[var(--text-muted)] sm:text-[10px]">
+                        {isCurrent ? 'now' : isForward ? 'fwd' : shortHost(node.url)}
+                      </span>
+                    </div>
+                    {index < chain.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className={`mt-3.5 h-[2px] min-w-[8px] flex-1 sm:min-w-[14px] ${
+                          index >= currentIndex
+                            ? 'border-t-2 border-dashed border-[#E59224]/60 bg-transparent'
+                            : 'bg-[var(--accent-plum)]/45'
+                        }`}
+                      />
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+
+            {/* Inner Bordered White Card: MRU Stack / Log + Pointer Pills + Actions */}
+            <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4">
+              {sidebarView === 'log' ? (
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      Action Log · Recent Transitions
+                    </span>
+                    <span className="font-editorial-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                      seq 1…{engine.actionLog.length}
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs">
+                    {engine.actionLog.slice(-3).map((record) => (
+                      <li
+                        key={record.seq}
+                        className="flex items-center justify-between gap-2 text-[var(--text-secondary)]"
+                      >
+                        <span className="min-w-0 truncate">
+                          <strong className="font-editorial-mono text-[var(--text-plum)]">
+                            #{record.seq}
+                          </strong>{' '}
+                          {record.message}
+                        </span>
+                        <span className="shrink-0 rounded bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[10px] font-medium text-[var(--text-plum)]">
+                          {record.actionType}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      MRU Stack · Live Order
+                    </span>
+                    <span className="font-editorial-mono text-[11px] text-[var(--text-muted)]">
+                      O(1) pointers
+                    </span>
+                  </div>
+
+                  <ol aria-label="Most recently used tab stack" className="space-y-1.5 text-xs">
+                    {engine.mruOrder.map((tabId, rank) => {
+                      const tab = engine.tabs.find((item) => item.id === tabId);
+                      const page =
+                        tab && tab.history.currentId
+                          ? tab.history.nodes[tab.history.currentId]
+                          : null;
+                      const isActive = tabId === engine.activeTabId;
+
+                      return (
+                        <li key={tabId} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                            <strong className="font-editorial-mono text-[var(--text-plum)]">
+                              #{rank + 1}
+                            </strong>
+                            <span
+                              className={
+                                isActive
+                                  ? 'font-semibold text-[var(--text-primary)]'
+                                  : undefined
+                              }
+                            >
+                              {tabLabel(tabId)}
+                            </span>
+                            {isActive && (
+                              <span className="rounded-full bg-[#E59224]/15 px-1.5 py-0.5 font-editorial-mono text-[10px] font-semibold text-[#B45309]">
+                                active
+                              </span>
+                            )}
+                          </span>
+                          <span className="rounded bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[11px] text-[var(--text-plum)]">
+                            {page ? shortHost(page.url) : 'empty'}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  {/* Pointer token pills */}
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                    <span className="rounded bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[11px] text-[var(--text-plum)]">
+                      head.prevId = null
+                    </span>
+                    <span className="rounded bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[11px] text-[var(--text-plum)]">
+                      currentId: {currentNode ? shortHost(currentNode.url) : 'null'}
+                    </span>
+                    <span className="rounded bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[11px] text-[var(--text-plum)]">
+                      tail.nextId = null
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Interactive Action Strip + 2-Step Guided Cue */}
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+                <button
+                  type="button"
+                  onClick={handleVisit}
+                  data-guide-active={shouldPulseVisit ? 'true' : undefined}
+                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                    shouldPulseVisit
+                      ? 'bhtce-cue-pulse bg-[#E59224] text-white'
+                      : 'bg-[var(--accent-plum)] text-white hover:bg-[var(--accent-plum-hover)]'
+                  }`}
+                >
+                  + Visit
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  disabled={!canGoBack}
+                  data-guide-active={shouldPulseBack ? 'true' : undefined}
+                  className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                    shouldPulseBack
+                      ? 'bhtce-cue-pulse border-[#E59224] bg-[#E59224]/15 text-[var(--text-primary)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-pill-lavender)]'
+                  }`}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCycleMru}
+                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-pill-lavender)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Cycle MRU
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label="Reset preview state"
+                  title="Reset preview"
+                  className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <RotateCcw size={11} aria-hidden="true" />
+                  Reset
+                </button>
+              </div>
+
+              {/* 2-step cue caption */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+                {guideStep === 'back' && (
+                  <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2 py-0.5 font-editorial-mono text-[10px] font-medium text-[var(--text-plum)]">
+                    Step 1/2 · Click Back
+                  </span>
+                )}
+                {guideStep === 'visit' && (
+                  <span className="rounded-full bg-[#E59224]/15 px-2 py-0.5 font-editorial-mono text-[10px] font-semibold text-[#B45309]">
+                    Step 2/2 · Click Visit to prune
+                  </span>
+                )}
+                {guideStep === 'done' && (
+                  <span className="rounded-full bg-[var(--bg-pill-mint)] px-2 py-0.5 font-editorial-mono text-[10px] font-semibold text-[var(--text-mint)]">
+                    Forward branch pruned
+                  </span>
+                )}
+                <span>
+                  {guideStep === 'visit'
+                    ? 'Forward node queued — click + Visit to watch it truncate.'
+                    : 'Try Back then + Visit to witness amber forward-node truncation.'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Status Strip inside window */}
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <Sparkles
+                size={12}
+                className="shrink-0 text-[var(--text-plum)]"
+                aria-hidden="true"
+              />
+              <span>
+                Pure reducer · Monotonic action log · 0 orphan nodes
+              </span>
+            </span>
+            <span className="shrink-0 font-editorial-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+              seq {lastRecord?.seq ?? 0}
+            </span>
+          </div>
         </div>
-        <span className="font-mono text-xs text-ink-3 tabular-nums">
-          head.prevId = null · tail.nextId = null
-        </span>
       </div>
     </div>
   );
