@@ -143,6 +143,11 @@ export default function App() {
     [navigate],
   );
 
+  const handleOpenChecksTab = useCallback(() => {
+    setInspectorOpen(true);
+    setInspectorSeed((prev) => ({ key: prev.key + 1, tab: 'consistency' }));
+  }, []);
+
   const displayState = previewSeq !== null ? (snapshots[previewSeq] ?? state) : state;
 
   const report = useMemo(() => {
@@ -176,76 +181,47 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={motionMode === 'reduced' ? 'always' : 'user'}>
-      <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0"
-          style={{
-            background:
-              'radial-gradient(70% 50% at 50% -10%, color-mix(in srgb, var(--color-filament) 7%, transparent), transparent 70%)',
-          }}
-        />
-        <main className="relative mx-auto flex w-full max-w-[1640px] flex-col gap-4 px-4 py-5 lg:px-6">
-          <header className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
+      <div className="studio-editorial-bg min-h-screen overflow-x-clip font-[Inter,sans-serif] text-[var(--text-primary)]">
+        {/* 1. Unified Single-Row Sticky Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/88 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setPreviewSeq(null);
                   navigate('landing');
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="font-editorial text-2xl font-bold text-[var(--text-plum-deep)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                TabTrail
+              </button>
+              <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 font-editorial-mono text-[11px] font-semibold text-[var(--text-plum)]">
+                Studio
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewSeq(null);
+                  navigate('landing');
+                }}
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 aria-label="Back to Overview"
               >
                 <ArrowLeft size={13} aria-hidden="true" />
-                Overview
+                <span>Overview</span>
               </button>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-filament/25 bg-filament-quiet text-filament">
-                <ShieldCheck size={18} aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-lg font-semibold tracking-tight text-ink-1">
-                  Browser History &amp; Tab Cycle Engine
-                </h1>
-                <p className="text-xs text-ink-3">
-                  Deterministic per-tab history, MRU cycling and automatic invariant checks
-                </p>
-              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <ThemeSwitcher theme={theme} onChangeTheme={setTheme} />
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {/* Clickable Invariants Status Pill */}
               <button
                 type="button"
-                onClick={toggleMotion}
-                aria-pressed={motionMode === 'reduced'}
-                title="Toggle animations between active springs and instant reduced motion"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                {motionMode === 'on' ? (
-                  <Zap size={12} className="text-cursor" aria-hidden="true" />
-                ) : (
-                  <ZapOff size={12} className="text-warn" aria-hidden="true" />
-                )}
-                <span>Motion: {motionMode === 'on' ? 'On' : 'Reduced'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                title="Open Spotlight Command Palette (Cmd+K / Ctrl+K)"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-filament hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <Command size={12} className="text-filament" aria-hidden="true" />
-                <span className="hidden sm:inline">Commands</span>
-                <kbd className="rounded border border-line bg-surface-2 px-1 font-mono text-[10px] text-ink-3">
-                  ⌘K
-                </kbd>
-              </button>
-              <span
-                title={violationDetail || 'All six invariants pass'}
-                className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-xs font-semibold tabular-nums ${
+                onClick={handleOpenChecksTab}
+                title={violationDetail || 'All six invariants pass — click to inspect Checks'}
+                className={`relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-opacity hover:opacity-90 sm:px-3 sm:py-1.5 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                   report.passed
-                    ? 'border-pass/30 bg-pass/10 text-pass'
+                    ? 'border-[var(--studio-mint-border)] bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]'
                     : 'border-fail/30 bg-fail/10 text-fail'
                 }`}
               >
@@ -256,7 +232,7 @@ export default function App() {
                     initial={{ x: '-120%', opacity: 0.75 }}
                     animate={{ x: '220%', opacity: 0 }}
                     transition={{ duration: 0.25, ease: 'easeOut' }}
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-pass/55 to-transparent"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[var(--studio-mint-text)]/35 to-transparent"
                   />
                 )}
                 {report.passed ? (
@@ -264,44 +240,82 @@ export default function App() {
                 ) : (
                   <ShieldAlert size={13} className="relative z-10" aria-hidden="true" />
                 )}
-                <span className="relative z-10">
+                <span className="relative z-10 whitespace-nowrap">
                   {report.passed
                     ? `${report.passedCount}/${report.total} Invariants OK`
                     : 'Consistency Violation'}
                 </span>
-              </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                title="Open Spotlight Command Palette (Cmd+K / Ctrl+K)"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-plum)]/40 hover:bg-[var(--bg-pill-lavender)] sm:px-3 sm:py-1.5 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <Command size={12} className="text-[var(--text-plum)]" aria-hidden="true" />
+                <span className="hidden sm:inline">Commands</span>
+                <kbd className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 font-editorial-mono text-[10px] text-[var(--text-muted)]">
+                  ⌘K
+                </kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleMotion}
+                aria-pressed={motionMode === 'reduced'}
+                title="Toggle animations between active springs and instant reduced motion"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-plum)]/40 hover:text-[var(--text-primary)] sm:px-3 sm:py-1.5 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {motionMode === 'on' ? (
+                  <Zap size={12} className="text-[var(--studio-now-text)]" aria-hidden="true" />
+                ) : (
+                  <ZapOff size={12} className="text-[var(--studio-now-text)]" aria-hidden="true" />
+                )}
+                <span className="hidden md:inline">
+                  Motion: {motionMode === 'on' ? 'On' : 'Reduced'}
+                </span>
+              </button>
+
+              <ThemeSwitcher theme={theme} onChangeTheme={setTheme} />
+
               {!inspectorOpen && (
                 <button
                   type="button"
                   onClick={() => setInspectorOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-filament/40 bg-filament-quiet px-2.5 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:bg-filament/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent-plum)] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[var(--accent-plum-hover)] sm:px-3.5 sm:py-1.5 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <PanelRightOpen size={13} aria-hidden="true" />
-                  Show Inspector
+                  <span>Show Inspector</span>
                 </button>
               )}
+
               <button
                 type="button"
                 onClick={() => {
                   setGuidedNotice(null);
                   dispatch({ type: 'RESET' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                aria-label="Reset Session"
+                title="Reset Session"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] sm:px-3 sm:py-1.5 sm:text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <RotateCcw size={12} aria-hidden="true" />
-                Reset Session
+                <span className="hidden sm:inline">Reset</span>
               </button>
             </div>
-          </header>
+          </div>
+        </header>
 
+        <main className="mx-auto flex w-full max-w-[1680px] flex-col gap-4 px-4 py-5 lg:px-6">
           {guidedNotice && (
-            <div className="bhtce-fade flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-filament/30 bg-filament-quiet px-3.5 py-2 text-xs text-ink-1">
+            <div className="bhtce-fade flex items-center justify-between gap-3 rounded-2xl border border-[var(--accent-plum)]/25 bg-[var(--bg-pill-lavender)] px-4 py-2.5 text-xs font-medium text-[var(--text-plum-deep)]">
               <span className="min-w-0 truncate">{guidedNotice}</span>
               <button
                 type="button"
                 onClick={() => setGuidedNotice(null)}
                 aria-label="Dismiss scenario banner"
-                className="shrink-0 rounded p-0.5 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1"
+                className="shrink-0 rounded-full p-1 text-[var(--text-plum)] transition-colors hover:bg-black/5"
               >
                 <X size={13} aria-hidden="true" />
               </button>
@@ -309,24 +323,25 @@ export default function App() {
           )}
 
           {previewSeq !== null && (
-            <div className="bhtce-fade flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-cursor/45 bg-cursor-quiet px-3.5 py-2 text-xs text-ink-1">
-              <span className="inline-flex items-center gap-2 font-medium text-cursor">
+            <div className="bhtce-fade flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--studio-now-border)]/45 bg-[var(--studio-now-bg)] px-4 py-2.5 text-xs">
+              <span className="inline-flex items-center gap-2 font-medium text-[var(--studio-now-text)]">
                 <Eye size={14} aria-hidden="true" />
                 Time-Travel Preview: inspecting snapshot at seq {previewSeq} (read-only)
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewSeq(null)}
-                className="rounded-[var(--radius-sm)] border border-cursor/50 bg-surface-1 px-2.5 py-1 text-xs font-medium text-cursor transition-colors hover:bg-surface-2"
+                className="rounded-full border border-[var(--studio-now-border)]/50 bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--studio-now-text)] transition-colors hover:bg-[var(--studio-now-pill-bg)]"
               >
                 Return to Live
               </button>
             </div>
           )}
 
+          {/* 3-Zone Editorial Workspace: Plum Rail + Main Stage (inside BrowserShell) + Docked Inspector */}
           <div
-            className={`grid grid-cols-1 gap-4 ${
-              inspectorOpen ? 'xl:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]' : ''
+            className={`grid grid-cols-1 gap-5 xl:items-start ${
+              inspectorOpen ? 'xl:grid-cols-[minmax(0,1fr)_384px]' : ''
             }`}
           >
             <BrowserShell
