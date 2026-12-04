@@ -3,22 +3,22 @@ import type { ActionStatus, ActionType } from '../../types/engine';
 export { INVARIANT_LABELS } from '../../engine/invariants';
 
 export const ACTION_TONES: Record<ActionType, string> = {
-  VISIT: 'border-filament/35 bg-filament-quiet text-filament',
-  RELOAD: 'border-filament/35 bg-filament-quiet text-filament',
-  BACK: 'border-filament/35 bg-filament-quiet text-filament',
-  FORWARD: 'border-filament/35 bg-filament-quiet text-filament',
-  OPEN_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
-  SWITCH_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
-  CYCLE_TAB: 'border-cursor/35 bg-cursor-quiet text-cursor',
-  CLOSE_TAB: 'border-warn/35 bg-warn/10 text-warn',
-  INJECT_FAULT: 'border-fail/35 bg-fail/10 text-fail',
-  REPAIR: 'border-pass/35 bg-pass/10 text-pass',
-  RESET: 'border-line-strong bg-surface-2 text-ink-2',
+  VISIT: 'border-transparent bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]',
+  RELOAD: 'border-transparent bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]',
+  BACK: 'border-transparent bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]',
+  FORWARD: 'border-transparent bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]',
+  OPEN_TAB: 'border-transparent bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]',
+  SWITCH_TAB: 'border-transparent bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]',
+  CYCLE_TAB: 'border-transparent bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]',
+  CLOSE_TAB: 'border-transparent bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]',
+  INJECT_FAULT: 'border-fail/30 bg-fail/10 text-fail',
+  REPAIR: 'border-[var(--studio-mint-border)] bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]',
+  RESET: 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]',
 };
 
 export const STATUS_TONES: Record<ActionStatus, string> = {
-  OK: 'border-pass/35 bg-pass/10 text-pass',
-  BLOCKED: 'border-warn/35 bg-warn/10 text-warn',
+  OK: 'border-[var(--studio-mint-border)] bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]',
+  BLOCKED: 'border-[var(--studio-now-border)]/35 bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]',
   ERROR: 'border-fail/35 bg-fail/10 text-fail',
 };
 
