@@ -39,7 +39,7 @@ export default function BrowserShell({
   cycleMode: controlledMode,
   onChangeCycleMode,
   isPreview = false,
-  theme = 'precision',
+  theme = 'editorial',
 }: BrowserShellProps) {
   const [localCycleMode, setLocalCycleMode] = useState<CycleMode>('LINEAR');
   const cycleMode = controlledMode ?? localCycleMode;
@@ -172,23 +172,10 @@ export default function BrowserShell({
 
   return (
     <section
-      className={`theme-panel min-w-0 overflow-hidden border border-line bg-surface-1 ${
-        theme === 'bento' ? 'rounded-2xl' : 'rounded-[var(--radius-lg)]'
-      }`}
+      data-studio-theme={theme}
+      className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start"
     >
-      {theme === 'bento' && (
-        <div className="flex items-center justify-between border-b border-line bg-well px-4 py-2.5">
-          <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
-            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
-            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
-          </div>
-          <span className="font-mono text-xs text-ink-3">TabTrail — Browser Engine</span>
-          <span className="w-12" aria-hidden="true" />
-        </div>
-      )}
-
-      {/* Window Scope: Tabs, New Tab, Linear/MRU switcher, Cycle controls, Animated MRU Stack */}
+      {/* Zone 2: Deep Plum Workspace Rail */}
       <TabStrip
         tabs={state.tabs}
         activeTabId={state.activeTabId}
@@ -201,74 +188,80 @@ export default function BrowserShell({
         onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
       />
 
-      {/* Page Scope: Back, Forward, Reload, Smart URL Address Bar */}
-      <NavigationBar
-        canGoBack={canGoBack}
-        canGoForward={canGoForward}
-        currentUrl={currentUrl}
-        syncKey={state.seqCounter}
-        progressTrigger={progressTrigger}
-        showWindowControls={false}
-        onVisit={(url) => onDispatch({ type: 'VISIT', url })}
-        onBack={() => onDispatch({ type: 'BACK' })}
-        onForward={() => onDispatch({ type: 'FORWARD' })}
-        onReload={() => onDispatch({ type: 'VISIT', url: currentUrl })}
-        onCycle={triggerCycle}
-        onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
-      />
+      {/* Zone 3: Center Main Stage */}
+      <div className="flex min-w-0 flex-col gap-4">
+        {/* A) Sleek Browser Address Bar Card */}
+        <NavigationBar
+          canGoBack={canGoBack}
+          canGoForward={canGoForward}
+          currentUrl={currentUrl}
+          syncKey={state.seqCounter}
+          progressTrigger={progressTrigger}
+          showWindowControls={false}
+          onVisit={(url) => onDispatch({ type: 'VISIT', url })}
+          onBack={() => onDispatch({ type: 'BACK' })}
+          onForward={() => onDispatch({ type: 'FORWARD' })}
+          onReload={() => onDispatch({ type: 'VISIT', url: currentUrl })}
+          onCycle={triggerCycle}
+          onOpenTab={() => onDispatch({ type: 'OPEN_TAB' })}
+        />
 
-      {state.lastError && (
-        <div className="bhtce-fade flex items-start justify-between gap-3 border-b border-fail/25 bg-fail/10 px-3.5 py-2 text-xs text-fail">
-          <span className="min-w-0 truncate" title={state.lastError}>
-            {state.lastError}
-          </span>
-          <button
-            type="button"
-            onClick={onDismissError}
-            aria-label="Dismiss error"
-            title="Dismiss error"
-            className="shrink-0 rounded p-0.5 text-fail/80 transition-colors hover:bg-fail/15 hover:text-fail"
-          >
-            <X size={13} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+        {state.lastError && (
+          <div className="bhtce-fade flex items-start justify-between gap-3 rounded-2xl border border-fail/30 bg-fail/10 px-4 py-2.5 text-xs text-fail">
+            <span className="min-w-0 truncate" title={state.lastError}>
+              {state.lastError}
+            </span>
+            <button
+              type="button"
+              onClick={onDismissError}
+              aria-label="Dismiss error"
+              title="Dismiss error"
+              className="shrink-0 rounded-full p-0.5 text-fail/80 transition-colors hover:bg-fail/15 hover:text-fail"
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
-      {/* Interactive Page Viewport + Node-and-Edge Doubly-Linked List Canvas */}
-      <PageView
-        tab={activeTab}
-        navDirection={navDirection}
-        prunedNodes={activePrunedNodes}
-        prunedSeq={prunedTrail?.seq ?? 0}
-        onDismissPruned={() => setPrunedTrail(null)}
-        onJumpSteps={handleJumpSteps}
-        onQuickVisit={(url) => onDispatch({ type: 'VISIT', url })}
-      />
+        {/* B & C) Active Page Viewport + Doubly-Linked List Canvas */}
+        <PageView
+          tab={activeTab}
+          navDirection={navDirection}
+          prunedNodes={activePrunedNodes}
+          prunedSeq={prunedTrail?.seq ?? 0}
+          onDismissPruned={() => setPrunedTrail(null)}
+          onJumpSteps={handleJumpSteps}
+          onQuickVisit={(url) => onDispatch({ type: 'VISIT', url })}
+        />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-well px-4 py-2 text-xs">
-        <div className="flex min-w-0 items-center gap-2">
+        {/* Engine Status Telemetry Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs shadow-[var(--studio-card-shadow)]">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className={`inline-flex h-2 w-2 shrink-0 rounded-full ${
+                lastRecord?.status === 'ERROR'
+                  ? 'bg-fail'
+                  : lastRecord?.status === 'BLOCKED'
+                    ? 'bg-[var(--studio-now-border)]'
+                    : 'bg-[var(--studio-mint-text)]'
+              }`}
+            />
+            <span className="truncate text-[var(--text-secondary)]" title={lastRecord?.message}>
+              {lastRecord?.message ?? 'Ready — every action runs the consistency engine.'}
+            </span>
+          </div>
           <span
-            className={`inline-flex h-2 w-2 shrink-0 rounded-full ${
-              lastRecord?.status === 'ERROR'
-                ? 'bg-fail'
-                : lastRecord?.status === 'BLOCKED'
-                  ? 'bg-warn'
-                  : 'bg-pass'
+            className={`shrink-0 rounded-full px-2.5 py-0.5 font-editorial-mono text-[11px] font-semibold tabular-nums ${
+              failedChecks === 0
+                ? 'bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]'
+                : 'bg-fail/10 text-fail'
             }`}
-          />
-          <span className="truncate text-ink-2" title={lastRecord?.message}>
-            {lastRecord?.message ?? 'Ready — every action runs the consistency engine.'}
+          >
+            {lastRecord
+              ? `${lastRecord.invariantSummary.passed}/${lastRecord.invariantSummary.total} checks`
+              : '6/6 checks'}
           </span>
         </div>
-        <span
-          className={`shrink-0 font-mono tabular-nums ${
-            failedChecks === 0 ? 'text-pass' : 'text-fail'
-          }`}
-        >
-          {lastRecord
-            ? `${lastRecord.invariantSummary.passed}/${lastRecord.invariantSummary.total} checks`
-            : '6/6 checks'}
-        </span>
       </div>
 
       {/* Floating Tab-Cycle HUD (Alt+[ / Alt+] or Cycle buttons) */}
