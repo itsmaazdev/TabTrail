@@ -53,7 +53,7 @@ export function resolveSmartUrl(raw: string): string {
 }
 
 const ROUND_BUTTON =
-  'flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface-2 text-ink-2 transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export default function NavigationBar({
   canGoBack,
@@ -91,14 +91,18 @@ export default function NavigationBar({
   const beamKey = progressTrigger + localBeamTick;
 
   return (
-    <div className="relative flex flex-wrap items-center gap-2 overflow-hidden border-b border-line bg-surface-1 px-3 py-2.5">
-      <div className="flex select-none items-center gap-1" role="group" aria-label="Page navigation">
+    <div className="relative flex flex-wrap items-center gap-2.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--studio-card-shadow)]">
+      <div className="flex select-none items-center gap-1.5" role="group" aria-label="Page navigation">
         <button
           type="button"
           onClick={onBack}
           title={canGoBack ? 'Back (Alt+Left)' : 'Back — already at start of history'}
           aria-label="Back"
-          className={`${ROUND_BUTTON} ${canGoBack ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
+          className={`${ROUND_BUTTON} ${
+            canGoBack
+              ? 'cursor-pointer'
+              : 'cursor-not-allowed opacity-45 hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-secondary)]'
+          }`}
         >
           <ArrowLeft size={14} aria-hidden="true" />
         </button>
@@ -107,7 +111,11 @@ export default function NavigationBar({
           onClick={onForward}
           title={canGoForward ? 'Forward (Alt+Right)' : 'Forward — no forward history available'}
           aria-label="Forward"
-          className={`${ROUND_BUTTON} ${canGoForward ? 'cursor-pointer' : 'cursor-not-allowed text-ink-4 hover:text-ink-3'}`}
+          className={`${ROUND_BUTTON} ${
+            canGoForward
+              ? 'cursor-pointer'
+              : 'cursor-not-allowed opacity-45 hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-secondary)]'
+          }`}
         >
           <ArrowRight size={14} aria-hidden="true" />
         </button>
@@ -124,20 +132,20 @@ export default function NavigationBar({
 
       <form
         onSubmit={handleSubmit}
-        className="flex min-w-[200px] flex-1 items-center gap-2 rounded-[var(--radius-md)] border border-line bg-well px-3 py-1.5 transition-colors focus-within:border-filament"
+        className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] py-1 pl-3.5 pr-1 transition-colors focus-within:border-[var(--accent-plum)]"
       >
-        <Globe size={13} className="shrink-0 text-cursor" aria-hidden="true" />
+        <Globe size={13} className="shrink-0 text-[var(--text-plum)]" aria-hidden="true" />
         <input
           aria-label="Address bar"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           spellCheck={false}
           placeholder='Enter a URL or bare host (e.g. "google" or "github.com")'
-          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-ink-1 outline-none placeholder:text-ink-4"
+          className="min-w-0 flex-1 bg-transparent font-editorial-mono text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
         <button
           type="submit"
-          className="shrink-0 rounded-[var(--radius-sm)] bg-filament px-2.5 py-1 text-xs font-semibold text-on-filament transition-colors hover:bg-filament-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="shrink-0 rounded-full bg-[var(--accent-plum)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-plum-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Visit
         </button>
@@ -146,14 +154,14 @@ export default function NavigationBar({
       {showWindowControls && (
         <>
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-well p-0.5 text-xs">
+            <div className="flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setMode('LINEAR')}
-                className={`rounded px-2 py-0.5 transition-colors ${
+                className={`rounded-full px-2.5 py-0.5 font-medium transition-colors ${
                   mode === 'LINEAR'
-                    ? 'bg-filament-quiet text-filament'
-                    : 'text-ink-3 hover:text-ink-1'
+                    ? 'bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Linear
@@ -161,10 +169,10 @@ export default function NavigationBar({
               <button
                 type="button"
                 onClick={() => setMode('MRU')}
-                className={`rounded px-2 py-0.5 transition-colors ${
+                className={`rounded-full px-2.5 py-0.5 font-medium transition-colors ${
                   mode === 'MRU'
-                    ? 'bg-filament-quiet text-filament'
-                    : 'text-ink-3 hover:text-ink-1'
+                    ? 'bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 MRU
@@ -179,7 +187,7 @@ export default function NavigationBar({
             >
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
-            <span className="hidden text-[11px] uppercase tracking-wider text-ink-3 sm:inline">
+            <span className="hidden text-[11px] uppercase tracking-wider text-[var(--text-muted)] sm:inline">
               tab
             </span>
             <button
@@ -196,7 +204,7 @@ export default function NavigationBar({
           <button
             type="button"
             onClick={onOpenTab}
-            className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 sm:flex"
+            className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-pill-lavender)] sm:flex"
           >
             <Plus size={12} aria-hidden="true" />
             New tab
@@ -212,7 +220,7 @@ export default function NavigationBar({
           initial={{ scaleX: 0, opacity: 1 }}
           animate={{ scaleX: 1, opacity: 0 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-filament via-cursor to-filament shadow-[0_0_8px_var(--color-cursor)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[var(--accent-plum)] via-[var(--accent-amber)] to-[var(--accent-plum)]"
         />
       )}
     </div>
