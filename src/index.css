@@ -665,3 +665,53 @@ body {
     cursor: text !important;
   }
 }
+
+/* Global Louis Studios sweeping rim glow overlay for hovered/focused buttons */
+.glow-btn-overlay {
+  --glow-ring: max(1.5px, 0.11em);
+  --glow-blur: 0.08em;
+  --glow-haze: 0.16em;
+  transition: opacity 160ms ease-out;
+  will-change: transform, opacity;
+}
+
+.glow-btn-overlay .glow-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
+
+[data-theme="bento"] .glow-btn-overlay .glow-fx {
+  mix-blend-mode: plus-lighter;
+}
+
+.glow-btn-overlay .glow-fx[data-layer="bloom"] {
+  filter: blur(var(--glow-blur));
+}
+
+.glow-btn-overlay .glow-fx[data-layer="haze"] {
+  filter: blur(var(--glow-haze));
+  opacity: 0.5;
+}
+
+.glow-btn-overlay .glow-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--glow-ring);
+  background: var(--glow-arcs, none);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glow-btn-overlay .glow-fx[data-layer] .glow-ring {
+  inset: calc(var(--glow-ring) * -0.25);
+  padding: calc(var(--glow-ring) * 1.5);
+}
