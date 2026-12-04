@@ -67,7 +67,7 @@ function shortHost(url: string): string {
  * pointing toward the active CURRENT node.
  */
 function DllConnector({ pointsRight }: { pointsRight: boolean }) {
-  const strokeColor = pointsRight ? 'var(--color-filament)' : 'var(--color-ghost)';
+  const strokeColor = pointsRight ? 'var(--accent-plum)' : 'var(--accent-amber)';
   return (
     <svg
       width="26"
@@ -122,7 +122,7 @@ export default function PageView({
 
   if (!tab) {
     return (
-      <div className="bg-well px-4 py-10 text-center text-xs text-ink-3">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-10 text-center text-xs text-[var(--text-muted)]">
         No active tab.
       </div>
     );
@@ -148,234 +148,239 @@ export default function PageView({
   };
 
   return (
-    <div className="relative bg-surface-1 p-5">
-      <div className="relative flex flex-col gap-4">
-        {/* Active Page Summary Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-filament/30 bg-filament-quiet text-base font-semibold text-filament">
+    <div className="flex flex-col gap-4">
+      {/* Quick-Visit Domain Pills directly under Address Bar */}
+      {onQuickVisit && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1">
+          <span className="mr-1 font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+            Quick visit
+          </span>
+          {QUICK_BOOKMARKS.map((url) => (
+            <button
+              key={url}
+              type="button"
+              onClick={() => onQuickVisit(url)}
+              className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-editorial-mono text-[11px] text-[var(--text-secondary)] shadow-2xs transition-colors hover:border-[var(--accent-plum)]/40 hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {url}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* B) Active Page Viewport Card */}
+      <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--studio-card-shadow)]">
+        {/* Editorial Page Summary Header */}
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-pill-lavender)] font-editorial text-lg font-bold text-[var(--text-plum)]">
               {initial}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-3">
+              <p className="font-editorial-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
                 {tabLabel(tab.id)} · Active Page
               </p>
-              <h2 className="max-w-[680px] truncate text-base font-semibold text-ink-1">
+              <h2 className="max-w-[680px] truncate font-editorial text-2xl font-bold leading-tight text-[var(--text-primary)]">
                 {page?.title ?? 'New Tab'}
               </h2>
-              <p className="max-w-[680px] truncate font-mono text-xs text-ink-3">
+              <p className="mt-0.5 max-w-[680px] truncate font-editorial-mono text-xs text-[var(--text-muted)]">
                 {activeUrl}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-2 tabular-nums">
-            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1">
+          <div className="flex flex-wrap items-center gap-1.5 font-editorial-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-1">
               <ArrowLeft size={11} aria-hidden="true" /> {backCount} back
             </span>
-            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-1">
               {forwardCount} forward <ArrowRight size={11} aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-1 font-medium text-[var(--text-plum)]">
               {chain.length} {chain.length === 1 ? 'node' : 'nodes'}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1 font-mono">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-1">
               <Clock size={11} aria-hidden="true" /> {page ? formatClock(page.visitedAt) : '—'}
             </span>
           </div>
         </div>
 
-        {/* Quick-Bookmark Pills for Rapid Navigation */}
-        {onQuickVisit && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-              Quick visit
+        {/* Simulated / Live Frame Switcher Sub-bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/70 px-5 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <Globe size={13} className="shrink-0 text-[var(--text-plum)]" aria-hidden="true" />
+            <span className="truncate font-editorial-mono text-xs text-[var(--text-secondary)]">
+              {simulated.domain}
             </span>
-            {QUICK_BOOKMARKS.map((url) => (
-              <button
-                key={url}
-                type="button"
-                onClick={() => onQuickVisit(url)}
-                className="rounded-full border border-line bg-surface-2 px-2.5 py-1 font-mono text-xs text-ink-2 transition-colors hover:border-filament/50 hover:bg-filament-quiet hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                {url}
-              </button>
-            ))}
+            <span className="shrink-0 rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-plum)]">
+              {simulated.category}
+            </span>
           </div>
-        )}
 
-        {/* Interactive Page Viewport with Directional Spatial Transitions */}
-        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-well">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-3.5 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <Globe size={13} className="shrink-0 text-cursor" aria-hidden="true" />
-              <span className="truncate font-mono text-xs text-ink-2">
-                {simulated.domain}
-              </span>
-              <span className="shrink-0 rounded-full border border-line-strong bg-surface-1 px-2 py-0.5 text-[11px] text-ink-3">
-                {simulated.category}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {isHttpUrl && (
-                <>
-                  <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-surface-1 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setViewportMode('simulated')}
-                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                        viewportMode === 'simulated'
-                          ? 'bg-filament-quiet text-filament'
-                          : 'text-ink-3 hover:text-ink-1'
-                      }`}
-                    >
-                      Simulated
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewportMode('live')}
-                      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
-                        viewportMode === 'live'
-                          ? 'bg-cursor-quiet text-cursor'
-                          : 'text-ink-3 hover:text-ink-1'
-                      }`}
-                    >
-                      <Monitor size={11} aria-hidden="true" />
-                      Live Frame
-                    </button>
-                  </div>
-
-                  <a
-                    href={activeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface-1 px-2.5 py-1 text-[11px] font-medium text-ink-1 transition-colors hover:border-filament hover:text-filament focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          <div className="flex flex-wrap items-center gap-2">
+            {isHttpUrl && (
+              <>
+                <div className="flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setViewportMode('simulated')}
+                    className={`rounded-full px-3 py-0.5 font-medium transition-colors ${
+                      viewportMode === 'simulated'
+                        ? 'bg-[var(--accent-plum)] text-white'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
                   >
-                    Open site
-                    <ExternalLink size={11} aria-hidden="true" />
-                  </a>
-                </>
-              )}
-            </div>
+                    Simulated
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewportMode('live')}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-medium transition-colors ${
+                      viewportMode === 'live'
+                        ? 'bg-[var(--accent-plum)] text-white'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Monitor size={11} aria-hidden="true" />
+                    Live Frame
+                  </button>
+                </div>
+
+                <a
+                  href={activeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-plum-deep)] transition-colors hover:border-[var(--accent-plum)]/40 hover:bg-[var(--bg-pill-lavender)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Open site
+                  <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              </>
+            )}
           </div>
-
-          <AnimatePresence mode="wait" initial={false} custom={navDirection}>
-            <motion.div
-              key={`${pageTransitionKey}:${viewportMode}`}
-              custom={navDirection}
-              variants={VIEWPORT_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {viewportMode === 'live' && isHttpUrl ? (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-1 px-3.5 py-2 text-xs text-ink-3">
-                    <span>
-                      Embedded frame for <strong className="text-ink-2">{activeUrl}</strong> — sites with{' '}
-                      <code className="font-mono text-ink-2">X-Frame-Options</code> / CSP block embedding; use{' '}
-                      <strong className="text-ink-2">Open site ↗</strong> if blank.
-                    </span>
-                  </div>
-                  <iframe
-                    key={activeUrl}
-                    src={activeUrl}
-                    title={simulated.title}
-                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                    className="h-[280px] w-full border-0 bg-white"
-                  />
-                </div>
-              ) : (
-                <div className="p-4">
-                  <h3 className="text-sm font-semibold text-ink-1">{simulated.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{simulated.summary}</p>
-
-                  {simulated.domain.startsWith('google.com') && onQuickVisit && (
-                    <form onSubmit={handleGoogleSearch} className="mt-3 flex max-w-md items-center gap-2">
-                      <div className="flex flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2.5 py-1.5 focus-within:border-filament">
-                        <Search size={13} className="text-ink-3" aria-hidden="true" />
-                        <input
-                          value={googleQuery}
-                          onChange={(e) => setGoogleQuery(e.target.value)}
-                          placeholder="Search Google inside simulator..."
-                          aria-label="Simulated Google search"
-                          className="min-w-0 flex-1 bg-transparent text-xs text-ink-1 outline-none placeholder:text-ink-4"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="rounded-[var(--radius-sm)] border border-filament/40 bg-filament-quiet px-3 py-1.5 text-xs font-medium text-ink-1 transition-colors hover:bg-filament/20"
-                      >
-                        Search
-                      </button>
-                    </form>
-                  )}
-
-                  {onQuickVisit && simulated.links.length > 0 && (
-                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {simulated.links.map((link) => (
-                        <button
-                          key={`${link.label}-${link.url}`}
-                          type="button"
-                          onClick={() => onQuickVisit(link.url)}
-                          className="flex flex-col rounded-[var(--radius-md)] border border-line bg-surface-1 px-3 py-2 text-left transition-colors hover:border-filament/60 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        >
-                          <span className="truncate text-xs font-medium text-filament">
-                            {link.label} →
-                          </span>
-                          <span className="mt-0.5 truncate text-[11px] text-ink-3">
-                            {link.description}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
         </div>
 
-        {/* Pruned Forward History Notice */}
-        <AnimatePresence>
-          {prunedNodes.length > 0 && (
-            <motion.div
-              key={`pruned-banner-${prunedSeq}`}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
-              className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-ghost/45 bg-ghost-quiet px-3 py-2 text-xs text-ghost"
-            >
-              <span className="inline-flex min-w-0 items-center gap-2">
-                <Sparkles size={13} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">
-                  Forward history pruned: {prunedNodes.length} stale{' '}
-                  {prunedNodes.length === 1 ? 'node' : 'nodes'} removed on branch visit.
-                </span>
-              </span>
-              {onDismissPruned && (
-                <button
-                  type="button"
-                  onClick={onDismissPruned}
-                  aria-label="Dismiss pruned nodes notice"
-                  className="shrink-0 rounded p-0.5 text-ghost/80 transition-colors hover:bg-ghost/15 hover:text-ghost"
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <AnimatePresence mode="wait" initial={false} custom={navDirection}>
+          <motion.div
+            key={`${pageTransitionKey}:${viewportMode}`}
+            custom={navDirection}
+            variants={VIEWPORT_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {viewportMode === 'live' && isHttpUrl ? (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2 text-xs text-[var(--text-muted)]">
+                  <span>
+                    Embedded frame for <strong className="text-[var(--text-primary)]">{activeUrl}</strong> — sites with{' '}
+                    <code className="font-editorial-mono text-[var(--text-plum)]">X-Frame-Options</code> / CSP block embedding; use{' '}
+                    <strong className="text-[var(--text-primary)]">Open site ↗</strong> if blank.
+                  </span>
+                </div>
+                <iframe
+                  key={activeUrl}
+                  src={activeUrl}
+                  title={simulated.title}
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                  className="h-[280px] w-full border-0 bg-white"
+                />
+              </div>
+            ) : (
+              <div className="p-5">
+                <h3 className="font-editorial text-base font-bold text-[var(--text-primary)]">
+                  {simulated.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {simulated.summary}
+                </p>
 
-        {/* Interactive Graph Canvas (strictly holds radial dot-grid + marching-ants SVG connectors) */}
-        <div className="dll-canvas-bg rounded-[var(--radius-lg)] border border-line bg-well p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                {simulated.domain.startsWith('google.com') && onQuickVisit && (
+                  <form onSubmit={handleGoogleSearch} className="mt-3.5 flex max-w-md items-center gap-2">
+                    <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 focus-within:border-[var(--accent-plum)]">
+                      <Search size={13} className="text-[var(--text-muted)]" aria-hidden="true" />
+                      <input
+                        value={googleQuery}
+                        onChange={(e) => setGoogleQuery(e.target.value)}
+                        placeholder="Search Google inside simulator..."
+                        aria-label="Simulated Google search"
+                        className="min-w-0 flex-1 bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="rounded-full bg-[var(--accent-plum)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-plum-hover)]"
+                    >
+                      Search
+                    </button>
+                  </form>
+                )}
+
+                {onQuickVisit && simulated.links.length > 0 && (
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {simulated.links.map((link) => (
+                      <button
+                        key={`${link.label}-${link.url}`}
+                        type="button"
+                        onClick={() => onQuickVisit(link.url)}
+                        className="group flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-left transition-all hover:border-[var(--accent-plum)]/45 hover:bg-[var(--bg-surface)] hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      >
+                        <span className="truncate text-xs font-semibold text-[var(--text-plum)]">
+                          {link.label} →
+                        </span>
+                        <span className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                          {link.description}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </section>
+
+      {/* Pruned Forward History Notice */}
+      <AnimatePresence>
+        {prunedNodes.length > 0 && (
+          <motion.div
+            key={`pruned-banner-${prunedSeq}`}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--studio-now-border)]/45 bg-[var(--studio-now-bg)] px-4 py-2.5 text-xs text-[var(--studio-now-text)]"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2 font-medium">
+              <Sparkles size={13} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Forward history pruned: {prunedNodes.length} stale{' '}
+                {prunedNodes.length === 1 ? 'node' : 'nodes'} removed on branch visit.
+              </span>
+            </span>
+            {onDismissPruned && (
+              <button
+                type="button"
+                onClick={onDismissPruned}
+                aria-label="Dismiss pruned nodes notice"
+                className="shrink-0 rounded-full p-1 opacity-80 transition-colors hover:bg-black/5 hover:opacity-100"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* C) Doubly-Linked List Canvas Card */}
+      <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--studio-card-shadow)]">
+        <div className="dll-canvas-bg p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-                <GitBranch size={12} className="text-filament" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                <GitBranch size={12} className="text-[var(--text-plum)]" aria-hidden="true" />
                 Doubly-Linked List Canvas · Click any node to jump cursor
               </span>
               <AnimatePresence>
@@ -386,14 +391,14 @@ export default function PageView({
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-                    className="inline-flex items-center rounded-full border border-ghost/50 bg-ghost-quiet px-2 py-0.5 font-mono text-[11px] font-semibold text-ghost tabular-nums"
+                    className="inline-flex items-center rounded-full bg-[var(--studio-now-pill-bg)] px-2.5 py-0.5 font-editorial-mono text-[11px] font-semibold text-[var(--studio-now-text)] tabular-nums"
                   >
                     −{prunedNodes.length} pruned
                   </motion.span>
                 )}
               </AnimatePresence>
             </div>
-            <span className="font-mono text-xs text-ink-3">
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-editorial-mono text-[11px] text-[var(--text-secondary)]">
               {forwardCount > 0
                 ? `${forwardCount} forward — next VISIT prunes tail`
                 : 'Cursor at tail — Back moves cursor, Visit appends'}
@@ -404,16 +409,16 @@ export default function PageView({
             <div
               role="list"
               aria-label="Interactive doubly linked history list"
-              className="bhtce-scroll flex items-center gap-1.5 overflow-x-auto py-1 pb-2"
+              className="bhtce-scroll flex items-center gap-1.5 overflow-x-auto py-1.5 pb-2.5"
             >
               {/* HEAD anchor */}
               <div
                 title="head.prevId = null"
-                className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+                className="shrink-0 cursor-default select-none rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-1 font-editorial-mono text-[11px] font-semibold text-[var(--text-plum)]"
               >
                 HEAD
               </div>
-              <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
+              <div className="flex shrink-0 items-center text-[var(--text-plum)]/65" aria-hidden="true">
                 <ArrowRight size={12} />
               </div>
 
@@ -437,7 +442,7 @@ export default function PageView({
                         transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
                       }}
                       transition={{ type: 'spring', stiffness: 480, damping: 32 }}
-                      className="flex shrink-0 items-center gap-1"
+                      className="flex shrink-0 items-center gap-1.5"
                     >
                       <button
                         type="button"
@@ -450,12 +455,12 @@ export default function PageView({
                             ? `${node.title} (${node.url}) — current node`
                             : `Jump ${Math.abs(delta)} step(s) ${delta < 0 ? 'back' : 'forward'} to ${node.title}`
                         }
-                        className={`group relative flex w-[144px] shrink-0 flex-col rounded-[var(--radius-md)] border p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                        className={`group relative flex w-[152px] shrink-0 flex-col rounded-xl border p-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                           isCurrent
-                            ? 'cursor-default border-transparent bg-cursor-quiet'
+                            ? 'cursor-default border-transparent bg-[var(--studio-now-bg)]'
                             : isForward
-                              ? 'cursor-pointer border-dashed border-ghost/55 bg-ghost-quiet opacity-80 hover:border-ghost hover:opacity-100'
-                              : 'cursor-pointer border-line bg-surface-2 hover:border-filament/70 hover:bg-surface-3'
+                              ? 'cursor-pointer border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/80 opacity-75 hover:border-[var(--studio-now-border)] hover:opacity-100'
+                              : 'cursor-pointer border-[var(--studio-node-border)] bg-[var(--bg-surface)] shadow-2xs hover:border-[var(--accent-plum)]/55 hover:shadow-sm'
                         }`}
                       >
                         {isCurrent && (
@@ -463,34 +468,34 @@ export default function PageView({
                             layoutId="current-pointer"
                             transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-[1px] rounded-[var(--radius-md)] border-2 border-cursor shadow-[0_0_24px_-4px_var(--color-cursor)]"
+                            className="pointer-events-none absolute -inset-[1px] rounded-xl border-2 border-[var(--studio-now-border)] shadow-[0_0_24px_-6px_var(--studio-now-border)]"
                           />
                         )}
 
                         <div className="relative z-10 flex items-center justify-between gap-1">
-                          <span className="truncate font-mono text-[11px] text-ink-3 tabular-nums">
+                          <span className="truncate font-editorial-mono text-[10px] font-medium text-[var(--text-plum)] tabular-nums">
                             #{String(nodeIndex + 1).padStart(2, '0')} · {node.id}
                           </span>
                           {isCurrent && (
-                            <span className="shrink-0 rounded bg-cursor/20 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-cursor">
+                            <span className="shrink-0 rounded-full bg-[var(--studio-now-pill-bg)] px-1.5 py-0.5 font-editorial-mono text-[9px] font-bold uppercase tracking-wide text-[var(--studio-now-text)]">
                               now
                             </span>
                           )}
                           {isForward && (
-                            <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ghost">
+                            <span className="shrink-0 rounded-full bg-[var(--bg-pill-lavender)] px-1.5 py-0.5 font-editorial-mono text-[9px] font-semibold uppercase tracking-wide text-[var(--text-plum)]">
                               fwd
                             </span>
                           )}
                         </div>
 
-                        <p className="relative z-10 mt-1 truncate text-[13px] font-medium text-ink-1">
+                        <p className="relative z-10 mt-1.5 truncate text-[13px] font-semibold text-[var(--text-primary)]">
                           {node.title}
                         </p>
-                        <p className="relative z-10 truncate font-mono text-[11px] text-ink-3">
+                        <p className="relative z-10 truncate font-editorial-mono text-[11px] text-[var(--text-muted)]">
                           {shortHost(node.url)}
                         </p>
 
-                        <div className="relative z-10 mt-1.5 flex items-center justify-between gap-1 border-t border-line/80 pt-1 font-mono text-[10px] text-ink-3">
+                        <div className="relative z-10 mt-2 flex items-center justify-between gap-1 border-t border-[var(--border-subtle)] pt-1.5 font-editorial-mono text-[10px] text-[var(--text-muted)]">
                           <span className="truncate">←{node.prevId ?? 'null'}</span>
                           <span className="truncate">{node.nextId ?? 'null'}→</span>
                         </div>
@@ -504,40 +509,40 @@ export default function PageView({
                 })}
               </AnimatePresence>
 
-              <div className="flex shrink-0 items-center text-filament/70" aria-hidden="true">
+              <div className="flex shrink-0 items-center text-[var(--text-plum)]/65" aria-hidden="true">
                 <ArrowRight size={12} />
               </div>
               <div
                 title="tail.nextId = null"
-                className="shrink-0 cursor-default select-none rounded-[var(--radius-sm)] border border-line bg-surface-2 px-1.5 py-1 font-mono text-[11px] text-ink-3"
+                className="shrink-0 cursor-default select-none rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-1 font-editorial-mono text-[11px] font-semibold text-[var(--text-plum)]"
               >
                 TAIL
               </div>
 
               {/* Ghosted / Faded Pruned Forward Nodes */}
               {prunedNodes.length > 0 && (
-                <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-dashed border-ghost/40 pl-2">
+                <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-dashed border-[var(--studio-now-border)]/50 pl-2">
                   {prunedNodes.map((ghost) => (
                     <motion.div
                       key={`pruned-${ghost.id}`}
                       initial={{ opacity: 0.9, scale: 0.94 }}
-                      animate={{ opacity: 0.6, scale: 1 }}
+                      animate={{ opacity: 0.65, scale: 1 }}
                       transition={{ duration: 0.22 }}
                       title={`Pruned forward node: ${ghost.title} (${ghost.url})`}
-                      className="flex w-[124px] shrink-0 cursor-default select-none flex-col rounded-[var(--radius-md)] border border-dashed border-ghost/45 bg-ghost-quiet/60 p-2"
+                      className="flex w-[126px] shrink-0 cursor-default select-none flex-col rounded-xl border border-dashed border-[var(--studio-now-border)]/55 bg-[var(--studio-now-bg)] p-2.5"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="truncate font-mono text-[10px] text-ghost/85">
+                        <span className="truncate font-editorial-mono text-[10px] text-[var(--studio-now-text)]">
                           {ghost.id}
                         </span>
-                        <span className="shrink-0 rounded bg-ghost/15 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-ghost">
+                        <span className="shrink-0 rounded-full bg-[var(--studio-now-pill-bg)] px-1.5 py-0.5 font-editorial-mono text-[9px] font-bold uppercase text-[var(--studio-now-text)]">
                           PRUNED
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs font-medium text-ink-2 line-through">
+                      <p className="mt-1 truncate text-xs font-medium text-[var(--text-secondary)] line-through">
                         {ghost.title}
                       </p>
-                      <p className="truncate font-mono text-[11px] text-ink-3 line-through">
+                      <p className="truncate font-editorial-mono text-[11px] text-[var(--text-muted)] line-through">
                         {shortHost(ghost.url)}
                       </p>
                     </motion.div>
@@ -546,29 +551,29 @@ export default function PageView({
               )}
             </div>
           </LayoutGroup>
-
-          {/* Active Node Pointer Metadata Strip */}
-          {page && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2.5 font-mono text-xs text-ink-3">
-              <span>
-                currentId: <strong className="text-cursor">{page.id}</strong>
-              </span>
-              <span>
-                prevId: <strong className="text-ink-2">{page.prevId ?? 'null'}</strong>
-              </span>
-              <span>
-                nextId: <strong className="text-ink-2">{page.nextId ?? 'null'}</strong>
-              </span>
-              <span>
-                headId: <strong className="text-ink-2">{tab.history.headId ?? 'null'}</strong>
-              </span>
-              <span>
-                tailId: <strong className="text-ink-2">{tab.history.tailId ?? 'null'}</strong>
-              </span>
-            </div>
-          )}
         </div>
-      </div>
+
+        {/* Bottom Pointer Telemetry Bar */}
+        {page && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 font-editorial-mono text-xs">
+            <span className="rounded-full bg-[var(--studio-now-pill-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--studio-now-text)]">
+              currentId: <strong>{page.id}</strong>
+            </span>
+            <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 text-[11px] text-[var(--text-plum)]">
+              prevId: <strong>{page.prevId ?? 'null'}</strong>
+            </span>
+            <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 text-[11px] text-[var(--text-plum)]">
+              nextId: <strong>{page.nextId ?? 'null'}</strong>
+            </span>
+            <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 text-[11px] text-[var(--text-plum)]">
+              headId: <strong>{tab.history.headId ?? 'null'}</strong>
+            </span>
+            <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 text-[11px] text-[var(--text-plum)]">
+              tailId: <strong>{tab.history.tailId ?? 'null'}</strong>
+            </span>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
