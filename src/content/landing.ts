@@ -1,8 +1,10 @@
 import type { BrowserEngineState } from '../engine';
+import type { InvariantId } from '../types/engine';
 import { createInitialState, dispatchEngineAction, runCommandScript } from '../engine';
 
 export type PresetId = 'forward-truncation' | 'mru-vs-linear' | 'invariant-stress' | 'guided-demo';
 export type StudioInspectorTab = 'log' | 'consistency' | 'state' | 'batch';
+export type PresetBadgeTone = 'pass' | 'info' | 'fault';
 
 export interface BentoFeature {
   id: string;
@@ -16,10 +18,24 @@ export interface GuidedPreset {
   id: Exclude<PresetId, 'guided-demo'>;
   title: string;
   badge: string;
+  badgeTone: PresetBadgeTone;
   description: string;
   commandsPreview: string[];
   inspectorTab: StudioInspectorTab;
 }
+
+export interface InvariantSpec {
+  id: InvariantId;
+  title: string;
+  rule: string;
+}
+
+export const REPO_LINKS = {
+  repo: 'https://github.com/itsmaazdev/TabTrail',
+  reducer: 'https://github.com/itsmaazdev/TabTrail/blob/main/src/engine/browserEngine.ts',
+  invariants: 'https://github.com/itsmaazdev/TabTrail/blob/main/src/engine/invariants.ts',
+  vitestSuite: 'https://github.com/itsmaazdev/TabTrail/blob/main/src/engine/browserEngine.test.ts',
+} as const;
 
 export const LANDING_NAV = {
   brand: 'BHTCE',
@@ -34,9 +50,9 @@ export const LANDING_NAV = {
 
 export const LANDING_HERO = {
   eyebrow: 'BROWSER HISTORY & TAB CYCLE ENGINE',
-  headline: 'Every tab has a deterministic history chain, and every jump is verified.',
+  headline: 'See how browser history and MRU tab switching actually work.',
   subtext:
-    'A pure state engine modeling per-tab doubly linked lists, live Most-Recently-Used tab queues, and six automated invariants checked after every action.',
+    'A pure state engine modeling per-tab doubly linked lists, live MRU queues, and six automated invariants checked after every action.',
   primaryCta: 'Launch Engine',
   secondaryCta: 'Run Guided Demo',
 } as const;
@@ -73,6 +89,7 @@ export const GUIDED_PRESETS: GuidedPreset[] = [
     id: 'forward-truncation',
     title: 'Forward Branch Truncation',
     badge: 'DLL · 2 nodes pruned',
+    badgeTone: 'pass',
     description:
       'Visits three pages, steps back twice to the root branch, then visits Wikipedia so stale forward nodes are deterministically deleted.',
     commandsPreview: [
@@ -87,6 +104,7 @@ export const GUIDED_PRESETS: GuidedPreset[] = [
     id: 'mru-vs-linear',
     title: 'MRU vs. Linear Race',
     badge: '3 tabs · order divergence',
+    badgeTone: 'info',
     description:
       'Opens three tabs, switches back to Tab 1, and cycles with MRU mode so the MRU queue diverges from the fixed strip order.',
     commandsPreview: [
@@ -101,6 +119,7 @@ export const GUIDED_PRESETS: GuidedPreset[] = [
     id: 'invariant-stress',
     title: 'Invariant Stress Test',
     badge: '5/6 · fault active',
+    badgeTone: 'fault',
     description:
       'Builds a multi-tab history and injects an orphan node fault so you can inspect the failing invariant and test one-click state repair.',
     commandsPreview: [
@@ -112,6 +131,48 @@ export const GUIDED_PRESETS: GuidedPreset[] = [
     inspectorTab: 'consistency',
   },
 ];
+
+export const ENGINEERING_PROOF = {
+  eyebrow: 'ENGINEERING PROOF',
+  whyTitle: 'Why deterministic state?',
+  whyBody:
+    'Real browsers rely on two fragile guarantees every time you browse: Ctrl+Tab must keep a true Most-Recently-Used order across tab switches, and navigating from an earlier page must truncate unreachable forward history without dangling pointers. Modeling every transition as a pure reducer lets us verify those six structural guarantees after each action and test fault recovery in Vitest.',
+  invariantsTitle: '6 Automated Invariants',
+  vitestLabel: 'Inspect Vitest Suite (browserEngine.test.ts)',
+  reducerLabel: 'Inspect Reducer (browserEngine.ts)',
+  invariants: [
+    {
+      id: 'INV_ACTIVE_TAB_EXISTS',
+      title: 'Active tab exists',
+      rule: 'tabs.length >= 1 and activeTabId resolves to an open tab',
+    },
+    {
+      id: 'INV_UNIQUE_TAB_IDS',
+      title: 'Unique tab IDs & MRU sync',
+      rule: 'tab IDs are unique and mruOrder is an exact permutation of tabs',
+    },
+    {
+      id: 'INV_POINTER_VALIDITY',
+      title: 'Head / tail / current pointers',
+      rule: 'headId, tailId, currentId exist in nodes; head.prevId = null and tail.nextId = null',
+    },
+    {
+      id: 'INV_DLL_SYMMETRY',
+      title: 'Doubly linked list symmetry',
+      rule: 'chain from head is acyclic with symmetric prevId/nextId links and zero orphan nodes',
+    },
+    {
+      id: 'INV_FORWARD_TRUNCATION',
+      title: 'Forward history truncation',
+      rule: 'after a successful VISIT, currentId === tailId and current.nextId === null',
+    },
+    {
+      id: 'INV_ACTION_LOG_MONOTONIC',
+      title: 'Action log monotonic',
+      rule: 'every OK, BLOCKED, and ERROR transition increments actionLog[i].seq === i + 1',
+    },
+  ] satisfies InvariantSpec[],
+} as const;
 
 export const LANDING_FOOTER = {
   summary: 'Built as a deterministic state engine with pure reducer transitions and automated invariant checks.',
