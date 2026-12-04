@@ -1,7 +1,8 @@
-import { ArrowRight, CheckCircle2, GitBranch, Play, Scissors, Shuffle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, GitBranch, Globe, Mail, Play, Scissors, Shuffle } from 'lucide-react';
 import type { PresetId } from '../../content/landing';
 import { LANDING_FOOTER, LANDING_HERO, LANDING_NAV, REPO_LINKS } from '../../content/landing';
 import type { ThemeId } from '../../lib/useTheme';
+import { handlePointerGlow } from '../../lib/usePointerGlow';
 import ThemeSwitcher from '../ThemeSwitcher';
 import HeroPreview from './HeroPreview';
 import ProblemSection from './ProblemSection';
@@ -206,6 +207,55 @@ export default function LandingPage({
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
                 {LANDING_FOOTER.summary}
               </p>
+
+              {/* Theme-Adaptive Portfolio & Contact Box */}
+              <div
+                onMouseMove={handlePointerGlow}
+                className="theme-panel bento-glow mt-5 max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--studio-card-shadow)]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--studio-rail-bg)] font-editorial text-xs font-bold text-[var(--studio-rail-text)]">
+                      MK
+                    </span>
+                    <div>
+                      <p className="font-editorial-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                        Built by Maaz Khan
+                      </p>
+                      <p className="text-xs font-medium text-[var(--text-primary)]">
+                        Portfolio &amp; Direct Contact
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--studio-mint-border)] bg-[var(--studio-mint-bg)] px-2.5 py-0.5 font-editorial-mono text-[10px] font-semibold text-[var(--studio-mint-text)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--studio-mint-text)]" aria-hidden="true" />
+                    Live
+                  </span>
+                </div>
+
+                <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                  <a
+                    href={LANDING_FOOTER.portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={LANDING_FOOTER.portfolioLabel}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-plum)] px-3.5 py-1.5 text-xs font-medium text-white shadow-2xs transition-colors hover:bg-[var(--accent-plum-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <Globe size={12} aria-hidden="true" />
+                    <span>{LANDING_FOOTER.portfolioLabel}</span>
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href={`mailto:${LANDING_FOOTER.email}`}
+                    aria-label={LANDING_FOOTER.email}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-muted)] px-3 py-1.5 font-editorial-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-plum)]/40 hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <Mail size={12} aria-hidden="true" />
+                    <span className="truncate">{LANDING_FOOTER.email}</span>
+                  </a>
+                </div>
+              </div>
             </div>
 
             <div className="md:col-span-3">
@@ -266,25 +316,7 @@ export default function LandingPage({
           </div>
 
           <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>Browser History &amp; Tab Cycle Engine</span>
-              <span aria-hidden="true">·</span>
-              <a
-                href={LANDING_FOOTER.portfolioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[var(--text-plum)] transition-colors hover:underline"
-              >
-                {LANDING_FOOTER.portfolioLabel}
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href={`mailto:${LANDING_FOOTER.email}`}
-                className="font-editorial-mono transition-colors hover:text-[var(--text-plum)]"
-              >
-                {LANDING_FOOTER.email}
-              </a>
-            </div>
+            <p>Browser History &amp; Tab Cycle Engine</p>
             <p className="font-editorial-mono">{LANDING_FOOTER.stack}</p>
           </div>
         </div>
