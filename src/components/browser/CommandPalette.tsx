@@ -202,7 +202,7 @@ export default function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#210936]/45 px-4 pt-[12vh] backdrop-blur-xs"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: -10 }}
@@ -210,10 +210,10 @@ export default function CommandPalette({
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ type: 'spring', stiffness: 520, damping: 35 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-line-strong bg-surface-1 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.85)]"
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_28px_80px_-20px_rgba(33,9,54,0.45)]"
           >
-            <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
-              <Search size={15} className="shrink-0 text-filament" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3.5">
+              <Search size={15} className="shrink-0 text-[var(--text-plum)]" aria-hidden="true" />
               <input
                 ref={inputRef}
                 value={query}
@@ -237,16 +237,16 @@ export default function CommandPalette({
                 }}
                 placeholder="Type a URL to visit, switch tab, load preset, or inject fault..."
                 aria-label="Command palette search"
-                className="min-w-0 flex-1 bg-transparent text-sm text-ink-1 outline-none placeholder:text-ink-3"
+                className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
-              <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-3">
+              <kbd className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-0.5 font-editorial-mono text-[10px] text-[var(--text-muted)]">
                 ESC
               </kbd>
             </div>
 
-            <ul className="bhtce-scroll max-h-[340px] divide-y divide-line overflow-y-auto p-1.5">
+            <ul className="bhtce-scroll max-h-[340px] divide-y divide-[var(--border-subtle)] overflow-y-auto p-1.5">
               {items.length === 0 ? (
-                <li className="px-4 py-8 text-center text-xs text-ink-3">
+                <li className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">
                   No matching commands.
                 </li>
               ) : (
@@ -258,50 +258,52 @@ export default function CommandPalette({
                         type="button"
                         onMouseEnter={() => setCursorIndex(idx)}
                         onClick={() => executeItem(item)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left transition-colors ${
-                          isFocused ? 'bg-filament-quiet text-ink-1' : 'hover:bg-surface-2'
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                          isFocused
+                            ? 'bg-[var(--bg-pill-lavender)] text-[var(--text-primary)]'
+                            : 'hover:bg-[var(--bg-surface-muted)]'
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="shrink-0 text-ink-3">
+                          <span className="shrink-0 text-[var(--text-muted)]">
                             {item.tone === 'fail' ? (
                               <ShieldAlert size={14} className="text-fail" aria-hidden="true" />
                             ) : item.tone === 'pass' ? (
-                              <Wrench size={14} className="text-pass" aria-hidden="true" />
+                              <Wrench size={14} className="text-[var(--studio-mint-text)]" aria-hidden="true" />
                             ) : item.group === 'Presets' ? (
-                              <Play size={14} className="text-filament" aria-hidden="true" />
+                              <Play size={14} className="text-[var(--text-plum)]" aria-hidden="true" />
                             ) : item.id === 'reset-session' ? (
-                              <RotateCcw size={14} className="text-ink-2" aria-hidden="true" />
+                              <RotateCcw size={14} className="text-[var(--text-secondary)]" aria-hidden="true" />
                             ) : (
-                              <Command size={14} className="text-cursor" aria-hidden="true" />
+                              <Command size={14} className="text-[var(--studio-now-text)]" aria-hidden="true" />
                             )}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-ink-1">
+                            <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                               {item.label}
                             </p>
-                            <p className="truncate text-[11px] text-ink-3">{item.detail}</p>
+                            <p className="truncate text-[11px] text-[var(--text-muted)]">{item.detail}</p>
                           </div>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
                           {item.badge && (
                             <span
-                              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              className={`rounded-full px-2 py-0.5 font-editorial-mono text-[10px] font-semibold ${
                                 item.tone === 'fail'
-                                  ? 'border-fail/30 bg-fail/10 text-fail'
+                                  ? 'bg-fail/10 text-fail'
                                   : item.tone === 'pass'
-                                    ? 'border-pass/30 bg-pass/10 text-pass'
+                                    ? 'bg-[var(--studio-mint-bg)] text-[var(--studio-mint-text)]'
                                     : item.tone === 'cursor'
-                                      ? 'border-cursor/35 bg-cursor-quiet text-cursor'
-                                      : 'border-line bg-surface-2 text-ink-3'
+                                      ? 'bg-[var(--studio-now-pill-bg)] text-[var(--studio-now-text)]'
+                                      : 'bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]'
                               }`}
                             >
                               {item.badge}
                             </span>
                           )}
                           {isFocused && (
-                            <CornerDownLeft size={12} className="text-ink-3" aria-hidden="true" />
+                            <CornerDownLeft size={12} className="text-[var(--text-muted)]" aria-hidden="true" />
                           )}
                         </div>
                       </button>
