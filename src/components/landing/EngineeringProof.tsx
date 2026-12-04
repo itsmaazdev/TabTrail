@@ -1,119 +1,62 @@
-import { useId, useState } from 'react';
-import { CheckCircle2, ChevronDown, ExternalLink, FileCode2, ShieldCheck } from 'lucide-react';
-import { ENGINEERING_PROOF, REPO_LINKS } from '../../content/landing';
+import { useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { ENGINEERING_FAQ, ENGINEERING_PROOF } from '../../content/landing';
 
 export default function EngineeringProof() {
-  const [checklistOpen, setChecklistOpen] = useState(false);
-  const drawerId = useId();
+  const [openId, setOpenId] = useState<string | null>(ENGINEERING_FAQ[0]?.id ?? null);
 
   return (
     <section
       id="proof"
       aria-labelledby="engineering-proof-heading"
-      className="mx-auto w-full max-w-[1160px] border-t border-line px-4 py-14 sm:px-6 md:py-16"
+      className="mx-auto w-full max-w-6xl border-t border-[var(--border-subtle)] px-6 py-16 md:py-24"
     >
-      <div className="theme-panel rounded-[var(--radius-lg)] border border-line bg-surface-1 p-6 sm:p-7">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-filament">
-              {ENGINEERING_PROOF.eyebrow}
-            </p>
-            <h2
-              id="engineering-proof-heading"
-              className="mt-2 text-lg font-semibold tracking-tight text-ink-1"
-            >
-              {ENGINEERING_PROOF.whyTitle}
-            </h2>
-            <p className="mt-2.5 text-[14px] leading-relaxed text-ink-2">
-              {ENGINEERING_PROOF.whyBody}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-line bg-well p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={15} className="text-pass" aria-hidden="true" />
-                <span className="text-sm font-medium text-ink-1">
-                  {ENGINEERING_PROOF.invariantsTitle}
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-expanded={checklistOpen}
-                aria-controls={drawerId}
-                onClick={() => setChecklistOpen((open) => !open)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-1 transition-colors hover:border-filament hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <span>{checklistOpen ? 'Hide invariants' : 'Inspect 6 invariants'}</span>
-                <ChevronDown
-                  size={13}
-                  aria-hidden="true"
-                  className={`transition-transform ${checklistOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </div>
-
-            <p className="text-xs leading-relaxed text-ink-3">
-              Every dispatched action evaluates all six structural invariants in{' '}
-              <code className="font-mono text-ink-2">invariants.ts</code> before returning state.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={REPO_LINKS.vitestSuite}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-pass/35 bg-pass/10 px-2.5 py-1.5 font-mono text-xs font-medium text-pass transition-colors hover:bg-pass/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <FileCode2 size={13} aria-hidden="true" />
-                <span>{ENGINEERING_PROOF.vitestLabel}</span>
-                <ExternalLink size={11} aria-hidden="true" />
-              </a>
-              <a
-                href={REPO_LINKS.reducer}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-ink-2 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                <span>{ENGINEERING_PROOF.reducerLabel}</span>
-                <ExternalLink size={11} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-plum)]">
+            {ENGINEERING_PROOF.eyebrow}
+          </p>
+          <h2
+            id="engineering-proof-heading"
+            className="mt-3 font-editorial text-3xl font-bold leading-[1.15] text-[var(--text-primary)] sm:text-4xl"
+          >
+            {ENGINEERING_PROOF.whyTitle}
+          </h2>
+          <p className="mt-4 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
+            {ENGINEERING_PROOF.whyBody}
+          </p>
         </div>
 
-        {checklistOpen && (
-          <div id={drawerId} className="bhtce-fade mt-6 border-t border-line pt-5">
-            <ul
-              aria-label="Six verified engine invariants"
-              className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {ENGINEERING_PROOF.invariants.map((inv) => (
-                <li
-                  key={inv.id}
-                  className="flex flex-col justify-between gap-2 rounded-[var(--radius-md)] border border-line bg-well p-3.5"
+        <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 shadow-xs lg:col-span-7">
+          {ENGINEERING_FAQ.map((item) => {
+            const isOpen = openId === item.id;
+            return (
+              <div key={item.id} className="py-5">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenId(isOpen ? null : item.id)}
+                  className="flex w-full items-center justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium text-cursor">
-                      {inv.id}
-                    </span>
-                    <CheckCircle2
-                      size={14}
-                      className="mt-0.5 shrink-0 text-pass"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-ink-1">{inv.title}</p>
-                    <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink-3">
-                      {inv.rule}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+                  <span className="font-editorial text-lg font-bold text-[var(--text-primary)]">
+                    {item.question}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-muted)] text-[var(--text-plum)]"
+                  >
+                    {isOpen ? <Minus size={14} /> : <Plus size={14} />}
+                  </span>
+                </button>
+                {isOpen && (
+                  <p className="bhtce-fade mt-3 pr-8 text-sm leading-[1.65] text-[var(--text-secondary)]">
+                    {item.answer}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
