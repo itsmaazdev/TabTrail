@@ -38,12 +38,14 @@ export const REPO_LINKS = {
 } as const;
 
 export const LANDING_NAV = {
-  brand: 'BHTCE',
-  brandSub: 'Browser History & Tab Cycle Engine',
+  brand: 'TabTrail',
+  brandSub: 'BHTCE',
+  brandTitle: 'Browser History & Tab Cycle Engine',
   links: [
     { label: 'Preview', href: '#preview' },
     { label: 'Architecture', href: '#features' },
     { label: 'Presets', href: '#presets' },
+    { label: 'Invariants', href: '#invariants' },
   ],
   cta: 'Launch Engine',
 } as const;
@@ -178,6 +180,103 @@ export const LANDING_FOOTER = {
   summary: 'Built as a deterministic state engine with pure reducer transitions and automated invariant checks.',
   stack: 'React · TypeScript · Tailwind CSS · Vitest',
 } as const;
+
+export const PROBLEM_COMPARISON = {
+  eyebrow: 'THE PROBLEM',
+  headline: 'Browser state breaks when history and tab order drift out of sync.',
+  mutableTitle: 'Typical Mutable UI',
+  mutablePoints: [
+    'Visiting a page after Back leaves stale forward pointers behind if array slices or links aren’t pruned atomically.',
+    'Linear tab arrays fail to track dynamic Ctrl+Tab Most-Recently-Used activation order across switches.',
+    'Silent mutations obscure orphan nodes, broken prevId/nextId links, and dangling activeTabId references.',
+  ],
+  tabtrailTitle: 'With TabTrail',
+  tabtrailPoints: [
+    'Every tab owns an isolated normalized node map with explicit headId, tailId, and currentId cursors.',
+    'Switching or cycling tabs updates mruOrder deterministically while preserving spatial strip order.',
+    'Every OK, BLOCKED, and ERROR transition appends a monotonic ActionRecord and verifies 6 invariants.',
+  ],
+  failureTags: [
+    'Dangling pointers',
+    'Orphan nodes',
+    'Stale forward stack',
+    'Broken Ctrl+Tab',
+  ],
+  verifiedPill: 'TabTrail Pure Reducer · 6/6 Verified',
+} as const;
+
+export interface ArchitectureDetail {
+  id: string;
+  step: string;
+  shortLabel: string;
+  bullets: string[];
+}
+
+export const ARCHITECTURE_DETAILS: Record<string, ArchitectureDetail> = {
+  'dll-history': {
+    id: 'dll-history',
+    step: '01',
+    shortLabel: 'Data Structure',
+    bullets: [
+      'O(1) Back and Forward cursor jumps via prevId and nextId node references.',
+      'Atomic forward-branch pruning removes unreachable nodes when visiting after Back.',
+      'Strict null boundary guarantees: head.prevId === null and tail.nextId === null.',
+    ],
+  },
+  'cycle-orders': {
+    id: 'cycle-orders',
+    step: '02',
+    shortLabel: 'Tab Cycling',
+    bullets: [
+      'Linear mode traverses tabs predictably by visual strip index with wrap-around.',
+      'MRU mode maintains a live activation queue, promoting the active tab to rank #1.',
+      'Unique tab ID permutation check ensures mruOrder and tabs never drift apart.',
+    ],
+  },
+  'invariant-checks': {
+    id: 'invariant-checks',
+    step: '03',
+    shortLabel: 'Verification',
+    bullets: [
+      'All 6 structural invariants execute synchronously inside complete() on every dispatch.',
+      'Blocked and malformed actions never mutate tabs yet still emit monotonic seq logs.',
+      'Deliberate fault injection (ORPHAN_NODE, BROKEN_PREV_LINK) proves live detection & repair.',
+    ],
+  },
+};
+
+export interface EngineeringFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const ENGINEERING_FAQ: EngineeringFaqItem[] = [
+  {
+    id: 'dll-model',
+    question: 'Why model history as a doubly-linked list?',
+    answer:
+      'A doubly-linked node map gives each tab O(1) Back and Forward pointer jumps without shifting arrays, makes forward-branch truncation explicit when branching from a past node, and lets the invariant checker verify symmetry (prevId/nextId) and orphan freedom directly.',
+  },
+  {
+    id: 'mru-vs-linear',
+    question: 'How does MRU differ from linear strip cycling?',
+    answer:
+      'Linear cycling walks tabs strictly left-to-right along the visible tab strip regardless of usage. MRU cycling models real Ctrl+Tab behavior: every tab activation promotes that tab to rank #1 in mruOrder, so cycling steps back through your most recently used tabs.',
+  },
+  {
+    id: 'fault-repair',
+    question: 'What happens on fault injection and one-click repair?',
+    answer:
+      'Fault injection intentionally introduces controlled structural defects—such as an orphan history node, broken prevId pointer, or invalid activeTabId—causing runConsistencyChecks() to drop from 6/6 to 5/6 with exact diagnostics. Clicking Repair State executes REPAIR_STATE to prune unreachable nodes, relink pointers, and restore 6/6 health.',
+  },
+  {
+    id: 'vitest-verification',
+    question: 'How does Vitest verify every transition?',
+    answer:
+      'Because browserEngine.ts is a pure reducer with zero UI side effects, Vitest exercises 97 deterministic assertions across initial bootstrap, URL normalization, forward truncation, MRU divergence, command scripts, fault injection/repair, and live React landing/studio interactions.',
+  },
+];
 
 export interface PresetLaunchResult {
   state: BrowserEngineState;
