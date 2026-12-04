@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { LayoutGroup, motion } from 'framer-motion';
-import { ChevronDown, ChevronLeft, ChevronRight, Plus, Shuffle, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Globe, Mail, Plus, Shuffle, X } from 'lucide-react';
 import type { Tab } from '../../types/engine';
 import type { CycleDirection, CycleMode } from '../../engine';
 import { readHistoryChain, tabLabel } from '../../engine';
+import { LANDING_FOOTER } from '../../content/landing';
 
 interface TabStripProps {
   tabs: Tab[];
@@ -280,13 +281,36 @@ export default function TabStrip({
         </div>
       </div>
 
-      {/* Bottom Quick Footer Info */}
+      {/* Bottom Quick Footer Info + Theme-Safe Portfolio Box */}
       <div className="hidden border-t border-[var(--studio-rail-border)] px-4 py-3 text-[11px] text-[var(--studio-rail-muted)] lg:block">
         <p className="font-editorial-mono">Cmd+K for commands</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-[10px] opacity-80">
           <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
           Pure Reducer · O(1)
         </p>
+
+        <div className="mt-3 rounded-xl border border-white/15 bg-[var(--studio-rail-surface)] p-2.5">
+          <a
+            href={LANDING_FOOTER.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-1.5 rounded-lg bg-[var(--studio-rail-active)] px-2.5 py-1.5 text-[11px] font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+              <Globe size={11} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">{LANDING_FOOTER.portfolioLabel}</span>
+            </span>
+            <ArrowUpRight size={11} className="shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href={`mailto:${LANDING_FOOTER.email}`}
+            className="mt-1.5 flex items-center gap-1.5 truncate px-1 font-editorial-mono text-[10px] text-[var(--studio-rail-muted)] transition-colors hover:text-white"
+            title={LANDING_FOOTER.email}
+          >
+            <Mail size={10} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{LANDING_FOOTER.email}</span>
+          </a>
+        </div>
       </div>
     </aside>
   );
