@@ -8,34 +8,37 @@ import { buildPresetState, BENTO_FEATURES, GUIDED_PRESETS } from '../../content/
 afterEach(cleanup);
 
 describe('LandingPage', () => {
-  it('renders hero CTAs, 3 bento cards, and 3 preset scenarios', () => {
+  it('renders editorial hero CTAs, interactive architecture tabs, and 3 preset scenarios', () => {
     const onLaunchEngine = vi.fn();
     const onLaunchPreset = vi.fn();
     const onChangeTheme = vi.fn();
 
     render(
       <LandingPage
-        theme="precision"
+        theme="editorial"
         onChangeTheme={onChangeTheme}
         onLaunchEngine={onLaunchEngine}
         onLaunchPreset={onLaunchPreset}
       />,
     );
 
-    expect(screen.getAllByRole('button', { name: /Launch Engine/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: /Launch Engine/i }).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole('button', { name: /Run Guided Demo/i })).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Inspect reducer and Vitest suite on GitHub/i }),
     ).toHaveAttribute('href', 'https://github.com/itsmaazdev/TabTrail');
 
-    // Theme dropdown collapses themes into a single trigger button
-    fireEvent.click(screen.getByRole('button', { name: /Color theme: Precision Dark/i }));
+    // Theme dropdown defaults to Editorial Plum and switches to Swiss Lab
+    fireEvent.click(screen.getByRole('button', { name: /Color theme: Editorial Plum/i }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Swiss Lab/i }));
     expect(onChangeTheme).toHaveBeenCalledWith('swiss');
 
+    // Architecture tabs update the right-hand detail card
     for (const feature of BENTO_FEATURES) {
-      expect(screen.getByText(feature.title)).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: new RegExp(feature.title, 'i') })).toBeInTheDocument();
     }
+    fireEvent.click(screen.getByRole('tab', { name: /Linear vs\. MRU Tab Cycling/i }));
+    expect(screen.getByText(/LINEAR strip · MRU stack/i)).toBeInTheDocument();
 
     for (const preset of GUIDED_PRESETS) {
       expect(screen.getByRole('button', { name: new RegExp(preset.title, 'i') })).toBeInTheDocument();
@@ -48,10 +51,10 @@ describe('LandingPage', () => {
     expect(onLaunchPreset).toHaveBeenCalledWith('guided-demo');
   });
 
-  it('updates the interactive Hero Preview on Visit, Back, and Cycle MRU', () => {
+  it('updates the interactive Hero Preview window on Visit, Back, and Cycle MRU', () => {
     render(
       <LandingPage
-        theme="precision"
+        theme="editorial"
         onChangeTheme={vi.fn()}
         onLaunchEngine={vi.fn()}
         onLaunchPreset={vi.fn()}
@@ -60,12 +63,12 @@ describe('LandingPage', () => {
 
     // Initially seeded at 4 nodes in Tab 1 (about:newtab -> google -> youtube -> github)
     expect(screen.getByText('4 nodes')).toBeInTheDocument();
-    const backBtn = screen.getByRole('button', { name: 'Back' });
-    const visitBtn = screen.getByRole('button', { name: 'Visit' });
+    const backBtn = screen.getByRole('button', { name: /Back/i });
+    const visitBtn = screen.getByRole('button', { name: /Visit/i });
     expect(backBtn).toHaveAttribute('data-guide-active', 'true');
     expect(visitBtn).not.toHaveAttribute('data-guide-active');
 
-    // Back moves cursor, reveals forward ghost badge, and shifts cue to Visit
+    // Back moves cursor, reveals forward badge, and shifts cue to Visit
     fireEvent.click(backBtn);
     expect(screen.getByText('fwd')).toBeInTheDocument();
     expect(backBtn).not.toHaveAttribute('data-guide-active');
@@ -81,30 +84,38 @@ describe('LandingPage', () => {
     expect(screen.getByText('1 node')).toBeInTheDocument();
   });
 
-  it('reveals all 6 invariants in the Engineering Proof drawer and links to Vitest suite', () => {
+  it('renders all 6 invariants, source links, and interactive Q&A accordion', () => {
     render(
       <LandingPage
-        theme="precision"
+        theme="editorial"
         onChangeTheme={vi.fn()}
         onLaunchEngine={vi.fn()}
         onLaunchPreset={vi.fn()}
       />,
     );
 
-    expect(screen.getByText(/Why deterministic state\?/i)).toBeInTheDocument();
+    expect(screen.getByText('INV_ACTIVE_TAB_EXISTS')).toBeInTheDocument();
+    expect(screen.getByText('INV_ACTION_LOG_MONOTONIC')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /Inspect Vitest Suite/i }),
+      screen.getByRole('link', { name: /browserEngine\.test\.ts/i }),
     ).toHaveAttribute(
       'href',
       'https://github.com/itsmaazdev/TabTrail/blob/main/src/engine/browserEngine.test.ts',
     );
+    expect(
+      screen.getByRole('link', { name: /browserEngine\.ts/i }),
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/itsmaazdev/TabTrail/blob/main/src/engine/browserEngine.ts',
+    );
 
-    const toggle = screen.getByRole('button', { name: /Inspect 6 invariants/i });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('INV_ACTIVE_TAB_EXISTS')).toBeInTheDocument();
-    expect(screen.getByText('INV_ACTION_LOG_MONOTONIC')).toBeInTheDocument();
+    expect(screen.getByText(/Why deterministic state\?/i)).toBeInTheDocument();
+    const faqToggle = screen.getByRole('button', {
+      name: /How does MRU differ from linear strip cycling\?/i,
+    });
+    expect(faqToggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(faqToggle);
+    expect(faqToggle).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('builds valid preset states for all three guided scenarios', () => {
