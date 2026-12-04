@@ -31,7 +31,9 @@ export function useAppRoute() {
   const navigate = useCallback((next: AppRoute) => {
     const targetPath = next === 'studio' ? '/studio' : '/';
     if (typeof window !== 'undefined') {
-      if (window.location.pathname !== targetPath || window.location.hash) {
+      if (window.location.protocol === 'file:') {
+        window.location.hash = next === 'studio' ? '#/studio' : '#/';
+      } else if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, '', targetPath);
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
