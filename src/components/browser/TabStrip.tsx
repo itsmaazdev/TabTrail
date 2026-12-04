@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { LayoutGroup, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Plus, Shuffle, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, Shuffle, X } from 'lucide-react';
 import type { Tab } from '../../types/engine';
 import type { CycleDirection, CycleMode } from '../../engine';
 import { readHistoryChain, tabLabel } from '../../engine';
@@ -35,198 +36,258 @@ export default function TabStrip({
   onCloseTab,
   onOpenTab,
 }: TabStripProps) {
-  return (
-    <div className="select-none border-b border-line bg-well">
-      {/* Window-Scope Top Bar: Open Tabs + New Tab + Linear/MRU Cycle Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <LayoutGroup id="studio-tab-strip">
-            <div
-              role="tablist"
-              aria-label="Open browser tabs"
-              className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
-            >
-              {tabs.map((tab) => {
-                const isActive = tab.id === activeTabId;
-                const title = activePageTitle(tab);
-                const label = `${tabLabel(tab.id)} · ${title}`;
-                const nodeCount = readHistoryChain(tab.history).length;
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
-                return (
-                  <div
-                    key={tab.id}
-                    role="presentation"
-                    className={`group relative flex max-w-[190px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1.5 transition-colors ${
+  return (
+    <aside
+      aria-label="Workspace rail"
+      className="flex select-none flex-col justify-between rounded-2xl border border-[var(--studio-rail-border)] bg-[linear-gradient(180deg,var(--studio-rail-bg)_0%,var(--studio-rail-bg-end)_100%)] text-[var(--studio-rail-text)] shadow-[var(--studio-card-shadow)] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.25rem)] lg:w-[248px] lg:shrink-0 lg:overflow-y-auto"
+    >
+      <div className="p-4">
+        {/* Top Section — Open Tabs */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-editorial-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--studio-rail-muted)]">
+            Tabs ({tabs.length})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenTab}
+              aria-label="Open a new tab"
+              title="Open a new tab (Alt+T)"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--studio-rail-active)] px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Plus size={12} aria-hidden="true" />
+              <span>New</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileExpanded((prev) => !prev)}
+              aria-expanded={mobileExpanded}
+              aria-label="Toggle cycling and MRU stack"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--studio-rail-surface)] text-[var(--studio-rail-muted)] lg:hidden"
+            >
+              <ChevronDown
+                size={13}
+                aria-hidden="true"
+                className={`transition-transform ${mobileExpanded ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Vertical on desktop, horizontal scroll pill strip on mobile */}
+        <LayoutGroup id="studio-tab-strip">
+          <div
+            role="tablist"
+            aria-label="Open browser tabs"
+            className="bhtce-scroll mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0"
+          >
+            {tabs.map((tab) => {
+              const isActive = tab.id === activeTabId;
+              const title = activePageTitle(tab);
+              const label = `${tabLabel(tab.id)} · ${title}`;
+              const nodeCount = readHistoryChain(tab.history).length;
+
+              return (
+                <div
+                  key={tab.id}
+                  role="presentation"
+                  className={`group relative flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 transition-colors lg:w-full ${
+                    isActive
+                      ? 'text-white'
+                      : 'bg-[var(--studio-rail-surface)] text-[var(--studio-rail-muted)] hover:bg-white/10 hover:text-white lg:bg-transparent'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-tab-pill"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-xl bg-[var(--studio-rail-active)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                    />
+                  )}
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    title={label}
+                    onClick={() => onSwitchTab(tab.id)}
+                    className="relative z-10 flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        isActive ? 'bg-[#E59224]' : 'bg-[var(--studio-rail-muted)]/55'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-medium">{title}</span>
+                      <span className="hidden font-editorial-mono text-[10px] opacity-75 lg:block">
+                        {tabLabel(tab.id)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-black/25 px-1.5 py-0.5 font-editorial-mono text-[10px] tabular-nums">
+                      {nodeCount}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onCloseTab(tab.id)}
+                    aria-label={`Close ${tabLabel(tab.id)}`}
+                    title={`Close ${tabLabel(tab.id)}`}
+                    className={`relative z-10 shrink-0 rounded-full p-1 transition-opacity focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white ${
                       isActive
-                        ? 'border-transparent text-ink-1'
-                        : 'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-2'
+                        ? 'text-white/80 opacity-100 hover:bg-white/15 hover:text-white'
+                        : 'text-[var(--studio-rail-muted)] opacity-70 hover:bg-white/15 hover:text-white lg:opacity-0 lg:group-hover:opacity-100'
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="active-tab-pill"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] border border-filament/60 bg-surface-2 shadow-[inset_0_1px_0_rgba(154,140,255,0.28)]"
-                      />
-                    )}
+                    <X size={11} aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      title={label}
-                      onClick={() => onSwitchTab(tab.id)}
-                      className="relative z-10 flex min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                          isActive ? 'bg-cursor' : 'bg-ink-4'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate text-xs font-medium">{label}</span>
-                      <span className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums">
-                        ({nodeCount})
+        {/* Middle Section — Tab Cycling & Live MRU Stack */}
+        <div
+          className={`mt-5 border-t border-[var(--studio-rail-border)] pt-4 ${
+            mobileExpanded ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--studio-rail-muted)]">
+              <Shuffle size={11} className="text-[#E59224]" aria-hidden="true" />
+              Tab Cycling
+            </span>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Window tab cycling controls"
+            className="mt-2.5 flex flex-col gap-2"
+          >
+            {/* Dark-surface segmented toggle */}
+            <div className="grid grid-cols-2 rounded-full border border-[var(--studio-rail-border)] bg-[var(--studio-rail-surface)] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => onChangeCycleMode('LINEAR')}
+                aria-pressed={cycleMode === 'LINEAR'}
+                className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
+                  cycleMode === 'LINEAR'
+                    ? 'bg-[var(--studio-rail-active)] text-white'
+                    : 'text-[var(--studio-rail-muted)] hover:text-white'
+                }`}
+              >
+                Linear
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeCycleMode('MRU')}
+                aria-pressed={cycleMode === 'MRU'}
+                className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
+                  cycleMode === 'MRU'
+                    ? 'bg-[#E59224] text-[#210936]'
+                    : 'text-[var(--studio-rail-muted)] hover:text-white'
+                }`}
+              >
+                MRU
+              </button>
+            </div>
+
+            {/* Sleek < Cycle > pill controls */}
+            <div className="flex items-center justify-between rounded-full border border-[var(--studio-rail-border)] bg-[var(--studio-rail-surface)] p-0.5">
+              <button
+                type="button"
+                onClick={() => onCycle('PREV', cycleMode)}
+                title={`Cycle previous tab (${cycleMode.toLowerCase()} order · Alt+[)`}
+                aria-label="Cycle previous tab"
+                className="flex h-7 w-8 items-center justify-center rounded-full text-[var(--studio-rail-muted)] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
+              >
+                <ChevronLeft size={14} aria-hidden="true" />
+              </button>
+              <span className="font-editorial-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--studio-rail-muted)]">
+                Cycle {cycleMode}
+              </span>
+              <button
+                type="button"
+                onClick={() => onCycle('NEXT', cycleMode)}
+                title={`Cycle next tab (${cycleMode.toLowerCase()} order · Alt+])`}
+                aria-label="Cycle next tab"
+                className="flex h-7 w-8 items-center justify-center rounded-full text-[var(--studio-rail-muted)] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
+              >
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Live Vertical MRU Stack */}
+          <div className="mt-4">
+            <div className="mb-2 flex items-center justify-between text-[10px] text-[var(--studio-rail-muted)]">
+              <span className="font-editorial-mono font-semibold uppercase tracking-[0.12em]">
+                MRU Stack
+              </span>
+              <span className="font-editorial-mono opacity-80">recent → old</span>
+            </div>
+
+            <div
+              role="list"
+              aria-label="Most recently used tab order"
+              className="space-y-1.5"
+            >
+              {mruOrder.map((tabId, rank) => {
+                const tab = tabs.find((item) => item.id === tabId);
+                const isActive = tabId === activeTabId;
+                const title = tab ? activePageTitle(tab) : 'Unknown';
+
+                return (
+                  <motion.button
+                    key={tabId}
+                    layout
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    type="button"
+                    role="listitem"
+                    onClick={() => onSwitchTab(tabId)}
+                    title={`Rank #${rank + 1} · ${tabLabel(tabId)} (${title}) — click to promote to #1`}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      isActive
+                        ? 'border-[#E59224]/60 bg-[#E59224]/15 text-white'
+                        : 'border-white/10 bg-[var(--studio-rail-surface)] text-[var(--studio-rail-muted)] hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="font-editorial-mono text-[11px] font-semibold tabular-nums opacity-85">
+                        #{rank + 1}
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onCloseTab(tab.id)}
-                      aria-label={`Close ${tabLabel(tab.id)}`}
-                      title={`Close ${tabLabel(tab.id)}`}
-                      className="relative z-10 shrink-0 rounded p-0.5 text-ink-3 transition-colors hover:bg-surface-3 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-                    >
-                      <X size={12} aria-hidden="true" />
-                    </button>
-                  </div>
+                      <div className="min-w-0">
+                        <span className="block truncate font-medium">{tabLabel(tabId)}</span>
+                        <span className="block truncate text-[10px] opacity-75">{title}</span>
+                      </div>
+                    </div>
+                    {rank === 0 && (
+                      <span className="shrink-0 rounded-full bg-[#E59224] px-2 py-0.5 font-editorial-mono text-[10px] font-semibold text-[#210936]">
+                        now
+                      </span>
+                    )}
+                  </motion.button>
                 );
               })}
             </div>
-          </LayoutGroup>
-
-          <button
-            type="button"
-            onClick={onOpenTab}
-            aria-label="Open a new tab"
-            title="Open a new tab (Alt+T)"
-            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-dashed border-line-strong bg-surface-1 px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:border-filament hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <Plus size={13} aria-hidden="true" />
-            <span>New tab</span>
-          </button>
-        </div>
-
-        {/* Window-Scope Tab Cycling Controls */}
-        <div
-          role="group"
-          aria-label="Window tab cycling controls"
-          className="flex shrink-0 items-center gap-1.5"
-        >
-          <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-surface-1 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => onChangeCycleMode('LINEAR')}
-              aria-pressed={cycleMode === 'LINEAR'}
-              className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                cycleMode === 'LINEAR'
-                  ? 'bg-filament-quiet text-filament'
-                  : 'text-ink-3 hover:text-ink-1'
-              }`}
-            >
-              Linear
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeCycleMode('MRU')}
-              aria-pressed={cycleMode === 'MRU'}
-              className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                cycleMode === 'MRU'
-                  ? 'bg-cursor-quiet text-cursor'
-                  : 'text-ink-3 hover:text-ink-1'
-              }`}
-            >
-              MRU
-            </button>
-          </div>
-
-          <div className="flex items-center rounded-[var(--radius-sm)] border border-line bg-surface-1">
-            <button
-              type="button"
-              onClick={() => onCycle('PREV', cycleMode)}
-              title={`Cycle previous tab (${cycleMode.toLowerCase()} order · Alt+[)`}
-              aria-label="Cycle previous tab"
-              className="flex h-7 w-7 items-center justify-center border-r border-line text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-            </button>
-            <span className="px-2 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3">
-              Cycle
-            </span>
-            <button
-              type="button"
-              onClick={() => onCycle('NEXT', cycleMode)}
-              title={`Cycle next tab (${cycleMode.toLowerCase()} order · Alt+])`}
-              aria-label="Cycle next tab"
-              className="flex h-7 w-7 items-center justify-center border-l border-line text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
-            >
-              <ChevronRight size={14} aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
 
-      {/* Prominent Animated Horizontal MRU Stack */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-1/70 px-3 py-2">
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3">
-          <Shuffle size={12} className="text-cursor" aria-hidden="true" />
-          MRU Stack
-        </span>
-        <div
-          role="list"
-          aria-label="Most recently used tab order"
-          className="bhtce-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
-        >
-          {mruOrder.map((tabId, rank) => {
-            const tab = tabs.find((item) => item.id === tabId);
-            const isActive = tabId === activeTabId;
-            const title = tab ? activePageTitle(tab) : 'Unknown';
-
-            return (
-              <motion.button
-                key={tabId}
-                layout
-                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                type="button"
-                role="listitem"
-                onClick={() => onSwitchTab(tabId)}
-                title={`Rank #${rank + 1} · ${tabLabel(tabId)} (${title}) — click to promote to #1`}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                  isActive
-                    ? 'border-cursor/60 bg-cursor-quiet text-ink-1'
-                    : 'border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink-1'
-                }`}
-              >
-                <span className="font-mono text-[11px] text-ink-3 tabular-nums">
-                  #{rank + 1}
-                </span>
-                <span className="font-medium">{tabLabel(tabId)}</span>
-                <span className="max-w-[110px] truncate text-[11px] text-ink-3">
-                  {title}
-                </span>
-                {isActive && (
-                  <span className="rounded-full bg-cursor/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cursor">
-                    now
-                  </span>
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
-        <span className="hidden shrink-0 font-mono text-[11px] text-ink-3 lg:inline">
-          most recent → oldest
-        </span>
+      {/* Bottom Quick Footer Info */}
+      <div className="hidden border-t border-[var(--studio-rail-border)] px-4 py-3 text-[11px] text-[var(--studio-rail-muted)] lg:block">
+        <p className="font-editorial-mono">Cmd+K for commands</p>
+        <p className="mt-0.5 flex items-center gap-1.5 text-[10px] opacity-80">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
+          Pure Reducer · O(1)
+        </p>
       </div>
-    </div>
+    </aside>
   );
 }
