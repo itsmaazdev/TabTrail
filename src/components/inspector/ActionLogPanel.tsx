@@ -4,7 +4,6 @@ import { Activity, CheckCircle2, Clock, Eye, ShieldAlert, XCircle } from 'lucide
 import type { ActionRecord } from '../../types/engine';
 import type { BrowserEngineState } from '../../engine';
 import { INVARIANT_LABELS, INVARIANT_ORDER, tabLabel } from '../../engine';
-import { handlePointerGlow } from '../../lib/usePointerGlow';
 import { ACTION_TONES, STATUS_TONES, formatClock } from './meta';
 
 interface ActionLogPanelProps {
@@ -14,7 +13,7 @@ interface ActionLogPanelProps {
   onPreviewSeq?: (seq: number | null) => void;
 }
 
-const PILL = 'inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide';
+const PILL = 'inline-block rounded-full border px-2 py-0.5 font-editorial-mono text-[10px] font-semibold tracking-wide';
 
 function countTotalNodes(state: BrowserEngineState): number {
   return state.tabs.reduce((total, tab) => total + Object.keys(tab.history.nodes).length, 0);
@@ -127,34 +126,35 @@ export default function ActionLogPanel({
   );
 
   return (
-    <section
-      onMouseMove={handlePointerGlow}
-      className="theme-panel bento-glow overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface-1"
-    >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
-        <div className="flex items-center gap-2">
-          <Activity size={15} className="text-filament" aria-hidden="true" />
+    <section className="flex flex-col bg-[var(--bg-surface)]">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-pill-lavender)] text-[var(--text-plum)]">
+            <Activity size={14} aria-hidden="true" />
+          </span>
           <div>
-            <h2 className="text-sm font-semibold text-ink-1">Action log</h2>
-            <p className="text-xs text-ink-3">
-              Click any row to inspect invariants, state diff, or time-travel
+            <h2 className="font-editorial text-base font-bold text-[var(--text-primary)]">
+              Action Log
+            </h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Click any row to inspect invariants, diff, or time-travel
             </p>
           </div>
         </div>
-        <span className="rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1 font-mono text-xs text-ink-2 tabular-nums">
+        <span className="rounded-full bg-[var(--bg-pill-lavender)] px-2.5 py-0.5 font-editorial-mono text-[11px] font-medium text-[var(--text-plum)] tabular-nums">
           {records.length} record{records.length === 1 ? '' : 's'}
         </span>
       </header>
 
       {records.length === 0 ? (
-        <div className="px-4 py-10 text-center text-xs text-ink-3">
+        <div className="px-4 py-10 text-center text-xs text-[var(--text-muted)]">
           No actions yet — visit a page, open a tab, or run a batch script.
         </div>
       ) : (
         <>
           <ul
             aria-label="Action log entries"
-            className="bhtce-scroll max-h-[300px] divide-y divide-line overflow-y-auto"
+            className="bhtce-scroll max-h-[260px] divide-y divide-[var(--border-subtle)] overflow-y-auto"
           >
             {visible.map((record) => {
               const isSelected = activeRecord?.seq === record.seq;
@@ -162,10 +162,10 @@ export default function ActionLogPanel({
               const isFresh = freshSeqs.has(record.seq);
               const flashClass =
                 record.status === 'ERROR'
-                  ? 'bg-fail/20'
+                  ? 'bg-fail/15'
                   : record.status === 'BLOCKED'
-                    ? 'bg-warn/20'
-                    : 'bg-pass/20';
+                    ? 'bg-[var(--studio-now-pill-bg)]'
+                    : 'bg-[var(--studio-mint-bg)]';
 
               return (
                 <motion.li
@@ -189,19 +189,21 @@ export default function ActionLogPanel({
                     onClick={() =>
                       setSelectedSeq((prev) => (prev === record.seq ? null : record.seq))
                     }
-                    className={`relative z-10 flex w-full flex-col gap-1.5 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus ${
-                      isSelected ? 'bg-filament-quiet/70' : 'hover:bg-surface-2/80'
+                    className={`relative z-10 flex w-full flex-col gap-1.5 px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-focus ${
+                      isSelected
+                        ? 'bg-[var(--bg-pill-lavender)]/60'
+                        : 'hover:bg-[var(--bg-surface-muted)]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-[11px] font-medium text-ink-3 tabular-nums">
+                        <span className="font-editorial-mono text-[11px] font-semibold text-[var(--text-muted)] tabular-nums">
                           #{record.seq}
                         </span>
                         <span className={`${PILL} ${ACTION_TONES[record.actionType]}`}>
                           {record.actionType}
                         </span>
-                        <span className="text-xs text-ink-2">
+                        <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                           {record.tabId ? tabLabel(record.tabId) : '—'}
                         </span>
                         <span className={`${PILL} ${STATUS_TONES[record.status]}`}>
@@ -211,8 +213,8 @@ export default function ActionLogPanel({
 
                       <div className="flex items-center gap-2">
                         <span
-                          className={`font-mono text-[11px] font-semibold tabular-nums ${
-                            allPassed ? 'text-pass' : 'text-fail'
+                          className={`font-editorial-mono text-[11px] font-semibold tabular-nums ${
+                            allPassed ? 'text-[var(--studio-mint-text)]' : 'text-fail'
                           }`}
                           title={
                             allPassed
@@ -222,18 +224,18 @@ export default function ActionLogPanel({
                         >
                           {record.invariantSummary.passed}/{record.invariantSummary.total}
                         </span>
-                        <span className="font-mono text-[11px] text-ink-3 tabular-nums">
+                        <span className="font-editorial-mono text-[10px] text-[var(--text-muted)] tabular-nums">
                           {formatClock(record.timestamp)}
                         </span>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="min-w-0 flex-1 text-xs leading-snug text-ink-2">
+                      <p className="min-w-0 flex-1 text-xs leading-snug text-[var(--text-secondary)]">
                         {record.message}
                       </p>
                       {record.truncatedCount > 0 && (
-                        <span className="shrink-0 rounded bg-ghost-quiet px-1.5 py-0.5 font-mono text-[10px] text-ghost">
+                        <span className="shrink-0 rounded-full bg-[var(--studio-now-pill-bg)] px-2 py-0.5 font-editorial-mono text-[10px] font-semibold text-[var(--studio-now-text)]">
                           −{record.truncatedCount} fwd
                         </span>
                       )}
@@ -244,19 +246,19 @@ export default function ActionLogPanel({
             })}
           </ul>
 
-          {/* Interactive Selected Action Inspector: Invariant Highlights + State Diff + Time-Travel */}
+          {/* Interactive Selected Action Inspector */}
           {activeRecord && (
-            <div className="border-t border-line bg-well p-3.5 text-xs">
+            <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-semibold text-filament tabular-nums">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-editorial-mono font-semibold text-[var(--text-plum)] tabular-nums">
                     seq {activeRecord.seq}
                   </span>
                   <span className={`${PILL} ${ACTION_TONES[activeRecord.actionType]}`}>
                     {activeRecord.actionType}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-3">
-                    <Clock size={11} aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 font-editorial-mono text-[10px] text-[var(--text-muted)]">
+                    <Clock size={10} aria-hidden="true" />
                     {formatClock(activeRecord.timestamp)}
                   </span>
                 </div>
@@ -267,10 +269,10 @@ export default function ActionLogPanel({
                     onClick={() =>
                       onPreviewSeq(isPreviewingSelected ? null : activeRecord.seq)
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                       isPreviewingSelected
-                        ? 'border-cursor bg-cursor-quiet text-cursor'
-                        : 'border-line-strong bg-surface-2 text-ink-1 hover:border-filament'
+                        ? 'border-[var(--studio-now-border)] bg-[var(--studio-now-bg)] text-[var(--studio-now-text)]'
+                        : 'border-[var(--accent-plum)]/40 bg-[var(--bg-surface)] text-[var(--text-plum)] hover:bg-[var(--bg-pill-lavender)]'
                     }`}
                   >
                     <Eye size={12} aria-hidden="true" />
@@ -279,15 +281,15 @@ export default function ActionLogPanel({
                 )}
               </div>
 
-              <p className="mt-2 text-ink-1">{activeRecord.message}</p>
+              <p className="mt-2 font-medium text-[var(--text-primary)]">{activeRecord.message}</p>
 
               {/* State Diff */}
               {diff && diff.lines.length > 0 && (
-                <div className="mt-3 rounded-[var(--radius-sm)] border border-line bg-surface-1 p-2.5">
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+                <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                  <p className="mb-1 font-editorial-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     State diff (seq {diff.prevSeq} → seq {activeRecord.seq})
                   </p>
-                  <ul className="space-y-1 font-mono text-[11px] text-ink-2">
+                  <ul className="space-y-1 font-editorial-mono text-[11px] text-[var(--text-secondary)]">
                     {diff.lines.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
@@ -296,9 +298,9 @@ export default function ActionLogPanel({
               )}
 
               {/* Invariant Highlights for Selected Record */}
-              <div className="mt-2.5 rounded-[var(--radius-sm)] border border-line bg-surface-1 p-2.5">
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+              <div className="mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="font-editorial-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Invariant checks ({activeRecord.invariantSummary.passed}/
                     {activeRecord.invariantSummary.total})
                   </span>
@@ -309,14 +311,16 @@ export default function ActionLogPanel({
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {INVARIANT_ORDER.map((id) => {
                     const failed = activeRecord.invariantSummary.failedIds.includes(id);
                     return (
                       <div
                         key={id}
-                        className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] ${
-                          failed ? 'bg-fail/15 text-fail' : 'text-ink-2'
+                        className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] ${
+                          failed
+                            ? 'bg-fail/10 text-fail'
+                            : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]'
                         }`}
                       >
                         {failed ? (
@@ -324,7 +328,7 @@ export default function ActionLogPanel({
                         ) : (
                           <CheckCircle2
                             size={12}
-                            className="shrink-0 text-pass"
+                            className="shrink-0 text-[var(--studio-mint-text)]"
                             aria-hidden="true"
                           />
                         )}
@@ -340,7 +344,7 @@ export default function ActionLogPanel({
       )}
 
       {records.length > 150 && (
-        <p className="border-t border-line px-4 py-2 text-xs text-ink-3">
+        <p className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-muted)]">
           Showing the latest 150 of {records.length} records.
         </p>
       )}
