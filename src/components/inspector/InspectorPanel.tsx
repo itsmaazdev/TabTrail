@@ -25,10 +25,10 @@ interface InspectorPanelProps {
 }
 
 const PANEL_BUTTON =
-  'inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap';
-const PANEL_ACTIVE = 'border-filament/50 bg-filament-quiet text-ink-1';
+  'inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap';
+const PANEL_ACTIVE = 'bg-[var(--accent-plum)] text-white shadow-2xs';
 const PANEL_IDLE =
-  'border-line bg-surface-1 text-ink-3 hover:border-line-strong hover:text-ink-1';
+  'text-[var(--text-secondary)] hover:bg-[var(--bg-pill-lavender)] hover:text-[var(--text-plum)]';
 
 export default function InspectorPanel({
   state,
@@ -51,30 +51,47 @@ export default function InspectorPanel({
   }, [state]);
 
   return (
-    <aside className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <div className="flex flex-wrap items-center gap-1">
+    <aside className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--studio-card-shadow)] xl:sticky xl:top-20 xl:max-h-[calc(100vh-6.25rem)]">
+      {/* Top Segmented Pill Tabs */}
+      <div className="flex items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
+        <div
+          role="tablist"
+          aria-label="Inspector views"
+          className="flex min-w-0 items-center gap-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={panel === 'log'}
             onClick={() => setPanel('log')}
             className={`${PANEL_BUTTON} ${panel === 'log' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
             <Activity size={11} aria-hidden="true" />
-            Log
-            <span className="font-mono text-[10px] text-ink-3 tabular-nums">
+            <span>Log</span>
+            <span
+              className={`font-editorial-mono text-[10px] tabular-nums ${
+                panel === 'log' ? 'text-white/85' : 'text-[var(--text-muted)]'
+              }`}
+            >
               {state.actionLog.length}
             </span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={panel === 'consistency'}
             onClick={() => setPanel('consistency')}
             className={`${PANEL_BUTTON} ${panel === 'consistency' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
             <ShieldCheck size={11} aria-hidden="true" />
-            Checks
+            <span>Checks</span>
             <span
-              className={`font-mono text-[10px] tabular-nums ${
-                report.failedCount === 0 ? 'text-pass' : 'text-fail'
+              className={`font-editorial-mono text-[10px] tabular-nums ${
+                panel === 'consistency'
+                  ? 'text-white/90'
+                  : report.failedCount === 0
+                    ? 'text-[var(--studio-mint-text)]'
+                    : 'text-fail'
               }`}
             >
               {report.passedCount}/{report.total}
@@ -82,19 +99,23 @@ export default function InspectorPanel({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={panel === 'state'}
             onClick={() => setPanel('state')}
             className={`${PANEL_BUTTON} ${panel === 'state' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
             <Layers size={11} aria-hidden="true" />
-            State
+            <span>State</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={panel === 'batch'}
             onClick={() => setPanel('batch')}
             className={`${PANEL_BUTTON} ${panel === 'batch' ? PANEL_ACTIVE : PANEL_IDLE}`}
           >
             <Terminal size={11} aria-hidden="true" />
-            Batch
+            <span>Batch</span>
           </button>
         </div>
 
@@ -104,30 +125,33 @@ export default function InspectorPanel({
             onClick={onCollapse}
             aria-label="Collapse inspector"
             title="Collapse inspector drawer"
-            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-line bg-surface-1 px-2 py-1 text-[11px] text-ink-3 transition-colors hover:border-line-strong hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-plum)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <PanelRightClose size={12} aria-hidden="true" />
+            <PanelRightClose size={13} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {panel === 'log' && (
-        <ActionLogPanel
-          records={state.actionLog}
-          snapshots={snapshots}
-          previewSeq={previewSeq}
-          onPreviewSeq={onPreviewSeq}
-        />
-      )}
-      {panel === 'consistency' && (
-        <ConsistencyPanel
-          invariants={report.results}
-          onRepair={() => onDispatch({ type: 'REPAIR_STATE' })}
-          onInjectFault={(fault) => onDispatch({ type: 'INJECT_FAULT', fault })}
-        />
-      )}
-      {panel === 'state' && <StatePanel state={state} />}
-      {panel === 'batch' && <BatchConsole onRun={onRunScript} />}
+      {/* Independent Scrollable Inspector Content */}
+      <div className="bhtce-scroll min-h-0 flex-1 overflow-y-auto">
+        {panel === 'log' && (
+          <ActionLogPanel
+            records={state.actionLog}
+            snapshots={snapshots}
+            previewSeq={previewSeq}
+            onPreviewSeq={onPreviewSeq}
+          />
+        )}
+        {panel === 'consistency' && (
+          <ConsistencyPanel
+            invariants={report.results}
+            onRepair={() => onDispatch({ type: 'REPAIR_STATE' })}
+            onInjectFault={(fault) => onDispatch({ type: 'INJECT_FAULT', fault })}
+          />
+        )}
+        {panel === 'state' && <StatePanel state={state} />}
+        {panel === 'batch' && <BatchConsole onRun={onRunScript} />}
+      </div>
     </aside>
   );
 }
