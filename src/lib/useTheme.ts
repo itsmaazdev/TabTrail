@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeId = 'precision' | 'swiss' | 'bento';
+export type ThemeId = 'editorial' | 'swiss' | 'precision' | 'bento';
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -12,11 +12,11 @@ export interface ThemeMeta {
 
 export const THEME_OPTIONS: ThemeMeta[] = [
   {
-    id: 'precision',
-    label: 'Precision Dark',
-    swatch: '#22D3EE',
-    themeColor: '#09090B',
-    description: 'Obsidian #09090B · 1px borders · indigo & electric cyan',
+    id: 'editorial',
+    label: 'Editorial Plum',
+    swatch: '#521E82',
+    themeColor: '#FAF8F6',
+    description: 'Warm ivory #FAF8F6 · royal plum #521E82 · Source Serif 4',
   },
   {
     id: 'swiss',
@@ -24,6 +24,13 @@ export const THEME_OPTIONS: ThemeMeta[] = [
     swatch: '#059669',
     themeColor: '#FAFAFA',
     description: 'Warm-white #FAFAFA · dot-grid canvas · punchy signals',
+  },
+  {
+    id: 'precision',
+    label: 'Precision Dark',
+    swatch: '#22D3EE',
+    themeColor: '#09090B',
+    description: 'Obsidian #09090B · 1px borders · indigo & electric cyan',
   },
   {
     id: 'bento',
@@ -37,18 +44,18 @@ export const THEME_OPTIONS: ThemeMeta[] = [
 const STORAGE_KEY = 'bhtce-theme';
 
 function isThemeId(value: string | null): value is ThemeId {
-  return value === 'precision' || value === 'swiss' || value === 'bento';
+  return value === 'editorial' || value === 'precision' || value === 'swiss' || value === 'bento';
 }
 
 function readInitialTheme(): ThemeId {
-  if (typeof window === 'undefined') return 'precision';
+  if (typeof window === 'undefined') return 'editorial';
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (isThemeId(stored)) return stored;
   } catch {
     // Ignore storage read errors in restricted contexts
   }
-  return 'precision';
+  return 'editorial';
 }
 
 function applyThemeToDom(theme: ThemeId) {
