@@ -46,6 +46,7 @@ export const LANDING_NAV = {
     { label: 'Architecture', href: '#features' },
     { label: 'Presets', href: '#presets' },
     { label: 'Invariants', href: '#invariants' },
+    { label: 'Download', href: '#download' },
   ],
   cta: 'Launch Engine',
 } as const;
@@ -179,6 +180,9 @@ export const ENGINEERING_PROOF = {
 export const LANDING_FOOTER = {
   summary: 'Built as a deterministic state engine with pure reducer transitions and automated invariant checks.',
   stack: 'React · TypeScript · Tailwind CSS · Vitest',
+  portfolioLabel: 'maazkhan.pp.ua',
+  portfolioUrl: 'https://maazkhan.pp.ua',
+  email: 'maazkhanofficial9@gmail.com',
 } as const;
 
 export const PROBLEM_COMPARISON = {
@@ -275,6 +279,72 @@ export const ENGINEERING_FAQ: EngineeringFaqItem[] = [
     question: 'How does Vitest verify every transition?',
     answer:
       'Because browserEngine.ts is a pure reducer with zero UI side effects, Vitest exercises 97 deterministic assertions across initial bootstrap, URL normalization, forward truncation, MRU divergence, command scripts, fault injection/repair, and live React landing/studio interactions.',
+  },
+];
+
+export interface OsDownloadOption {
+  id: 'macos' | 'windows' | 'linux';
+  name: string;
+  badge: string;
+  summary: string;
+  offlineLabel: string;
+  offlineHref: string;
+  offlineFilename: string;
+  archiveLabel: string;
+  archiveHref: string;
+  pwaHint: string;
+  cliCommand: string;
+}
+
+export const DOWNLOAD_SECTION = {
+  eyebrow: 'DOWNLOAD & INSTALL',
+  headline: 'Run TabTrail natively on macOS, Windows, or Linux.',
+  subtext:
+    'Install straight from your browser as a standalone desktop app (PWA), download the zero-dependency offline HTML bundle, or grab the source archive.',
+} as const;
+
+export const OS_DOWNLOADS: OsDownloadOption[] = [
+  {
+    id: 'macos',
+    name: 'macOS',
+    badge: 'Apple Silicon & Intel',
+    summary:
+      'Open the portable offline app directly in Safari or Chrome, or add TabTrail straight to your macOS Dock as a standalone desktop app.',
+    offlineLabel: 'Download Offline App (.html)',
+    offlineHref: '/TabTrail-offline.html',
+    offlineFilename: 'TabTrail-macOS-offline.html',
+    archiveLabel: 'Source Archive (.zip)',
+    archiveHref: 'https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.zip',
+    pwaHint: 'Safari: File → Add to Dock · Chrome: Install icon',
+    cliCommand: 'git clone https://github.com/itsmaazdev/TabTrail.git && cd TabTrail && npm i && npm run dev',
+  },
+  {
+    id: 'windows',
+    name: 'Windows',
+    badge: 'Windows 10 / 11 · x64 & ARM64',
+    summary:
+      'Double-click the self-contained offline HTML app in Edge or Chrome, or install TabTrail as a native Start Menu window via PWA.',
+    offlineLabel: 'Download Offline App (.html)',
+    offlineHref: '/TabTrail-offline.html',
+    offlineFilename: 'TabTrail-Windows-offline.html',
+    archiveLabel: 'Source Archive (.zip)',
+    archiveHref: 'https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.zip',
+    pwaHint: 'Edge / Chrome: Click Install TabTrail in address bar',
+    cliCommand: 'git clone https://github.com/itsmaazdev/TabTrail.git && cd TabTrail && npm i && npm run dev',
+  },
+  {
+    id: 'linux',
+    name: 'Linux',
+    badge: 'Ubuntu · Fedora · Arch',
+    summary:
+      'Run offline in any desktop browser without dependencies, install as a Chromium/Chrome app window, or build from the .tar.gz source tarball.',
+    offlineLabel: 'Download Offline App (.html)',
+    offlineHref: '/TabTrail-offline.html',
+    offlineFilename: 'TabTrail-Linux-offline.html',
+    archiveLabel: 'Source Tarball (.tar.gz)',
+    archiveHref: 'https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.tar.gz',
+    pwaHint: 'Chromium / Chrome: Menu → Install TabTrail',
+    cliCommand: 'curl -L https://github.com/itsmaazdev/TabTrail/archive/refs/heads/main.tar.gz | tar xz',
   },
 ];
 
