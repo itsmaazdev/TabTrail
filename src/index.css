@@ -59,8 +59,104 @@
 }
 
 :root,
+[data-theme="editorial"] {
+  color-scheme: light;
+  --bg-page: #faf8f6;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #fcfbfe;
+  --bg-window-bar: #f7f4fa;
+  --bg-sidebar: #2a0f42;
+  --bg-sidebar-active: #521e82;
+  --bg-pill-lavender: #f3eafc;
+  --bg-pill-mint: #e8f7ee;
+  --bg-cta-wash: #f5effb;
+
+  --text-primary: #22182b;
+  --text-secondary: #564e60;
+  --text-muted: #7a6f85;
+  --text-plum: #521e82;
+  --text-plum-deep: #3d1560;
+  --text-mint: #1b6e3d;
+
+  --border-subtle: #e8e2ee;
+  --border-strong: #ddd4e6;
+  --accent-plum: #521e82;
+  --accent-plum-hover: #3e1563;
+  --accent-amber: #e59224;
+
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Compatibility tokens for Studio & shared UI primitives */
+  --color-canvas: #faf8f6;
+  --color-well: #f7f4fa;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f7f4fa;
+  --color-surface-3: #efeaf4;
+  --color-line: #e8e2ee;
+  --color-line-strong: #ddd4e6;
+
+  --color-ink-1: #22182b;
+  --color-ink-2: #473e52;
+  --color-ink-3: #564e60;
+  --color-ink-4: #7a6f85;
+
+  --color-filament: #521e82;
+  --color-filament-deep: #3e1563;
+  --color-filament-quiet: #f3eafc;
+  --color-on-filament: #ffffff;
+
+  --color-cursor: #e59224;
+  --color-cursor-quiet: rgba(229, 146, 36, 0.14);
+
+  --color-ghost: #e59224;
+  --color-ghost-quiet: rgba(229, 146, 36, 0.12);
+
+  --color-pass: #1b6e3d;
+  --color-fail: #dc2626;
+  --color-warn: #e59224;
+  --color-focus: #521e82;
+
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-causal: 320ms;
+  --ease-snap: cubic-bezier(0.3, 0, 0.2, 1);
+  --ease-causal: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --panel-shadow: 0 8px 28px -18px rgba(42, 15, 66, 0.14);
+}
+
 [data-theme="precision"] {
   color-scheme: dark;
+  --bg-page: #09090b;
+  --bg-surface: #111114;
+  --bg-surface-muted: #17171c;
+  --bg-window-bar: #17171c;
+  --bg-sidebar: #141024;
+  --bg-sidebar-active: #4f46e5;
+  --bg-pill-lavender: rgba(99, 102, 241, 0.16);
+  --bg-pill-mint: rgba(52, 211, 153, 0.14);
+  --bg-cta-wash: #14141b;
+
+  --text-primary: #fafafa;
+  --text-secondary: #c4c4cc;
+  --text-muted: #9494a3;
+  --text-plum: #a5b4fc;
+  --text-plum-deep: #fafafa;
+  --text-mint: #34d399;
+
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent-plum: #6366f1;
+  --accent-plum-hover: #4f46e5;
+  --accent-amber: #f59e0b;
+
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --motion-instant: 90ms;
   --motion-fast: 140ms;
   --motion-base: 220ms;
@@ -74,6 +170,33 @@
 /* Swiss Kinetic Lab — High-Contrast Light Mode + Dot-Grid Canvas */
 [data-theme="swiss"] {
   color-scheme: light;
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f4f4f6;
+  --bg-window-bar: #f4f4f5;
+  --bg-sidebar: #18181b;
+  --bg-sidebar-active: #4f46e5;
+  --bg-pill-lavender: rgba(79, 70, 229, 0.10);
+  --bg-pill-mint: rgba(5, 150, 105, 0.12);
+  --bg-cta-wash: #f4f4f6;
+
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-plum: #4f46e5;
+  --text-plum-deep: #09090b;
+  --text-mint: #059669;
+
+  --border-subtle: #e4e4e7;
+  --border-strong: #c8c8d0;
+  --accent-plum: #4f46e5;
+  --accent-plum-hover: #4338ca;
+  --accent-amber: #d97706;
+
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-canvas: #FAFAFA;
   --color-well: #F4F4F5;
   --color-surface-1: #FFFFFF;
@@ -110,6 +233,33 @@
 /* Floating Bento Deck — Modern SaaS Glass + Mac Chrome + Cursor Glow */
 [data-theme="bento"] {
   color-scheme: dark;
+  --bg-page: #080a12;
+  --bg-surface: rgba(17, 22, 36, 0.86);
+  --bg-surface-muted: rgba(24, 31, 49, 0.78);
+  --bg-window-bar: rgba(10, 14, 24, 0.9);
+  --bg-sidebar: #161130;
+  --bg-sidebar-active: #6366f1;
+  --bg-pill-lavender: rgba(129, 140, 248, 0.16);
+  --bg-pill-mint: rgba(52, 211, 153, 0.14);
+  --bg-cta-wash: rgba(17, 22, 36, 0.75);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-plum: #818cf8;
+  --text-plum-deep: #f8fafc;
+  --text-mint: #34d399;
+
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.30);
+  --accent-plum: #6366f1;
+  --accent-plum-hover: #4f46e5;
+  --accent-amber: #fbbf24;
+
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-canvas: #080A12;
   --color-well: rgba(10, 14, 24, 0.85);
   --color-surface-1: rgba(17, 22, 36, 0.76);
@@ -167,6 +317,43 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.editorial-hero-bg {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(
+    ellipse 60% 55% at 82% 20%,
+    rgba(239, 229, 250, 0.65) 0%,
+    rgba(250, 248, 246, 0) 72%
+  );
+}
+
+[data-theme="precision"] .editorial-hero-bg,
+[data-theme="bento"] .editorial-hero-bg {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(
+    ellipse 60% 55% at 82% 18%,
+    rgba(99, 102, 241, 0.14) 0%,
+    transparent 72%
+  );
+}
+
+[data-theme="swiss"] .editorial-hero-bg {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(
+    ellipse 60% 55% at 82% 18%,
+    rgba(79, 70, 229, 0.08) 0%,
+    transparent 72%
+  );
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.025em;
+}
+
+.font-editorial-mono {
+  font-family: var(--font-mono);
+}
+
 /* Precision top inner-highlight & surface elevation */
 .theme-panel {
   box-shadow: var(--panel-highlight), var(--panel-shadow);
@@ -180,6 +367,12 @@ body {
 /* Faint radial dot grid strictly behind the DLL Graph Canvas */
 .dll-canvas-bg {
   background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+[data-theme="editorial"] .dll-canvas-bg {
+  background-color: #faf8f6;
+  background-image: radial-gradient(#dfd6ea 1.25px, transparent 1.25px);
   background-size: 16px 16px;
 }
 
